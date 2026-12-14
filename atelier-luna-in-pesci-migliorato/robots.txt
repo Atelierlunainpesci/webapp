@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://atelierlunainpesci.github.io/webapp/sitemap.xml
