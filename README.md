@@ -3,16 +3,17 @@
 ## Cosa modificare
 - `assets/js/config.js`: link Instagram, numero WhatsApp (con prefisso, senza +), email e impostazioni Drive (`drive.apiKey` e `drive.folderId`).
 - Testi e traduzioni: `assets/js/i18n.js`. L'italiano è il contenuto statico iniziale; il selettore nel menu permette di passare all'inglese e salva la preferenza nel browser. Per aggiungere un'etichetta, crea la stessa chiave nei dizionari `it` e `en`, usando il prefisso della pagina (`home.*`, `services.*`, `contact.*`, `install.*`) o `common.*` per i testi condivisi. Applica la chiave in HTML con `data-i18n`, `data-i18n-attr` o `data-i18n-html`.
-- Diagnostica Drive: le chiavi usate solo da `view/drive-test.html` sono in `assets/js/drive-test-i18n.js`, così non vengono caricate nelle altre pagine.
+- La pagina di diagnostica Drive (`view/drive-test.html`) non è inclusa in questa copia: era uno strumento interno, non va pubblicata.
 - Didascalie delle opere: modifica le chiavi `portfolio.commissionCaption`, `portfolio.portraitCaption` e `portfolio.illustrationCaption` in entrambi i dizionari di `assets/js/i18n.js`.
 - Testi personalizzati: aggiorna le traduzioni corrispondenti in `assets/js/i18n.js`, comprese le versioni inglesi.
 - Tema: segue la preferenza del dispositivo. In locale puoi forzarlo aggiungendo `?theme=dark` oppure `?theme=white` (anche `?theme=light`) all'indirizzo; la scelta resta attiva navigando tra le pagine. Rimuovi il parametro per tornare alla preferenza del dispositivo. Il test non è attivo sul sito pubblicato.
 - Foto home locale di ripiego: `foto/home/chi-sono.jpeg` (sono accettati anche .jpg, .png e .webp). Portfolio e gallerie usano le cartelle sotto `foto/`. Per aggiornare le foto da Drive senza modificare il codice, segui la sezione [Foto da Google Drive](#foto-da-google-drive-facoltativo).
 
 ## Struttura
-- `view/`: pagine interne del sito.
+- `view/`: pagine interne del sito (`opere.html`, `explore-ideas.html` indice Idee, `commissioni.html`, `dal-vivo.html`, `contatti.html`, `installa.html`).
+- Navigazione: su mobile/tablet barra fissa in basso (Home, Opere, Idee, Contatti) con CTA flottante «Richiedi informazioni»; su desktop menu in alto e CTA in basso a destra. «Installa l'app» è un link secondario in header e footer. Vedi `PROPOSTA.md`.
 - `foto/`: fotografie della home e delle gallerie.
-- `assets/css/`, `assets/js/`, `assets/icons/`, `assets/images/`: fogli di stile, script, icone e immagini di supporto.
+- `assets/css/`, `assets/js/`, `assets/icons/`: fogli di stile, script e icone.
 - `manifest.webmanifest` e `sw.js` restano nella radice per mantenere corretti ambito e registrazione della PWA.
 
 ## Test
