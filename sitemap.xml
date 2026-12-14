@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://atelierlunainpesci.github.io/webapp/</loc></url>
+  <url><loc>https://atelierlunainpesci.github.io/webapp/view/opere.html</loc></url>
   <url><loc>https://atelierlunainpesci.github.io/webapp/view/explore-ideas.html</loc></url>
+  <url><loc>https://atelierlunainpesci.github.io/webapp/view/commissioni.html</loc></url>
+  <url><loc>https://atelierlunainpesci.github.io/webapp/view/dal-vivo.html</loc></url>
   <url><loc>https://atelierlunainpesci.github.io/webapp/view/contatti.html</loc></url>
   <url><loc>https://atelierlunainpesci.github.io/webapp/view/installa.html</loc></url>
 </urlset>

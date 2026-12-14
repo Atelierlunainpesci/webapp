@@ -228,7 +228,7 @@ test('gallery uses lazy local images when every Drive preview fails', async () =
   );
 });
 
-test('language toggle displays the destination flag and accessible label', () => {
+test('language toggle displays the destination language code and accessible label', () => {
   const languageButton = new FakeElement();
   const document = {
     documentElement: { lang: '' },
@@ -256,10 +256,128 @@ test('language toggle displays the destination flag and accessible label', () =>
   });
 
   vm.runInContext(i18nScript, context);
-  assert.equal(languageButton.textContent, '🇬🇧');
+  assert.equal(languageButton.textContent, 'EN');
   assert.equal(languageButton.attributes['aria-label'], 'Passa all’inglese');
 
   languageButton.listeners.click[0]();
-  assert.equal(languageButton.textContent, '🇮🇹');
+  assert.equal(languageButton.textContent, 'IT');
   assert.equal(languageButton.attributes['aria-label'], 'Switch language to Italian');
+});
+
+// --- Struttura pagine pubbliche (versione migliorata) ---
+const rootDir = path.join(__dirname, '..');
+const publicPages = [
+  'index.html',
+  'view/opere.html',
+  'view/explore-ideas.html',
+  'view/commissioni.html',
+  'view/dal-vivo.html',
+  'view/contatti.html',
+  'view/installa.html',
+];
+const readPage = page => fs.readFileSync(path.join(rootDir, page), 'utf8');
+
+test('every public page has a 4-item bottom nav, no burger, and one h1', () => {
+  publicPages.forEach(page => {
+    const html = readPage(page);
+    const bottomNav = html.match(/<nav class="bottom-nav"[\s\S]*?<\/nav>/);
+    assert.ok(bottomNav, `${page}: bottom nav mancante`);
+    assert.equal((bottomNav[0].match(/<a /g) || []).length, 4, `${page}: bottom nav != 4 voci`);
+    assert.ok(!html.includes('id="burger"'), `${page}: burger ancora presente`);
+    assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${page}: h1 != 1`);
+    assert.ok(html.includes('id="language-toggle"'), `${page}: toggle lingua mancante`);
+    assert.ok(html.includes('data-install-link'), `${page}: link installa mancante`);
+  });
+});
+
+test('bottom nav marks the current page, and the Idee section on service pages', () => {
+  const expected = {
+    'index.html': 'aria-current="page" data-i18n="common.home"',
+    'view/opere.html': 'aria-current="page" data-i18n="common.works"',
+    'view/explore-ideas.html': 'aria-current="page" data-i18n="common.ideas"',
+    'view/contatti.html': 'aria-current="page" data-i18n="common.contact"',
+    'view/commissioni.html': 'aria-current="true"',
+    'view/dal-vivo.html': 'aria-current="true"',
+  };
+  Object.entries(expected).forEach(([page, marker]) => {
+    assert.ok(readPage(page).includes(marker), `${page}: manca ${marker}`);
+  });
+});
+
+test('floating CTA is on home/opere/idee/servizi and hidden on contatti/installa', () => {
+  ['index.html', 'view/opere.html', 'view/explore-ideas.html', 'view/commissioni.html', 'view/dal-vivo.html']
+    .forEach(page => assert.ok(readPage(page).includes('class="floating-cta"'), `${page}: CTA mancante`));
+  ['view/contatti.html', 'view/installa.html']
+    .forEach(page => assert.ok(!readPage(page).includes('floating-cta'), `${page}: CTA non deve esserci`));
+});
+
+test('opere hosts the three galleries; servizi pages host their gallery', () => {
+  const opere = readPage('view/opere.html');
+  ['commissions', 'portraits', 'editorials'].forEach(name =>
+    assert.ok(opere.includes(`data-gallery="${name}"`), `opere: galleria ${name} mancante`));
+  assert.ok(readPage('view/commissioni.html').includes('data-gallery="commissions"'));
+  assert.ok(readPage('view/dal-vivo.html').includes('data-gallery="portraits"'));
+  const idee = readPage('view/explore-ideas.html');
+  assert.ok(idee.includes('href="commissioni.html"') && idee.includes('href="dal-vivo.html"'));
+  assert.ok(!idee.includes('<details'), 'idee: niente accordion come unico accesso');
+});
+
+test('all internal links resolve to existing files and anchors exist', () => {
+  publicPages.forEach(page => {
+    const html = readPage(page);
+    const dir = path.dirname(path.join(rootDir, page));
+    [...html.matchAll(/href="([^"]+)"/g)].forEach(([, href]) => {
+      if (/^(https?:|mailto:|tel:)/.test(href)) return;
+      const [filePart, anchor] = href.split('#');
+      const target = filePart ? path.resolve(dir, filePart.split('?')[0]) : path.join(rootDir, page);
+      assert.ok(fs.existsSync(target), `${page}: link rotto ${href}`);
+      if (anchor) {
+        assert.ok(fs.readFileSync(target, 'utf8').includes(`id="${anchor}"`),
+          `${page}: ancora #${anchor} mancante in ${href}`);
+      }
+    });
+  });
+});
+
+test('i18n dictionaries have identical keys in Italian and English', () => {
+  const source = fs.readFileSync(path.join(rootDir, 'assets/js/i18n.js'), 'utf8');
+  const keysOf = block => [...block.matchAll(/^\s*'([^']+)':/gm)].map(m => m[1]).sort();
+  const itBlock = source.slice(source.indexOf('it: {'), source.indexOf('en: {'));
+  const enBlock = source.slice(source.indexOf('en: {'), source.indexOf('};', source.indexOf('en: {')));
+  assert.deepEqual(keysOf(enBlock), keysOf(itBlock));
+});
+
+test('every data-i18n key used in pages exists in the dictionary', () => {
+  const source = fs.readFileSync(path.join(rootDir, 'assets/js/i18n.js'), 'utf8');
+  publicPages.forEach(page => {
+    const html = readPage(page);
+    const used = [
+      ...[...html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)].map(m => m[1]),
+      ...[...html.matchAll(/data-i18n-attr="([^"]+)"/g)]
+        .flatMap(m => m[1].split(',').map(pair => pair.split(':')[1])),
+      ...[...html.matchAll(/data-caption="([^"]+)"/g)].map(m => m[1]),
+    ];
+    used.forEach(key => assert.ok(source.includes(`'${key}':`), `${page}: chiave i18n mancante ${key}`));
+  });
+});
+
+test('contact page exposes email and handle, with real no-JS fallbacks', () => {
+  const html = readPage('view/contatti.html');
+  assert.ok(html.includes('atelierlunainpesci@gmail.com'));
+  assert.ok(html.includes('@atelierlunainpesci'));
+  assert.ok(html.includes('href="https://www.instagram.com/atelierlunainpesci/"'));
+  assert.ok(html.includes('href="mailto:atelierlunainpesci@gmail.com?subject='));
+  assert.ok(!html.includes('href="https://www.instagram.com/"'));
+});
+
+test('sitemap lists every public page and drive-test is not shipped', () => {
+  const sitemap = fs.readFileSync(path.join(rootDir, 'sitemap.xml'), 'utf8');
+  publicPages.forEach(page => {
+    const loc = page === 'index.html'
+      ? 'https://atelierlunainpesci.github.io/webapp/'
+      : `https://atelierlunainpesci.github.io/webapp/${page}`;
+    assert.ok(sitemap.includes(`<loc>${loc}</loc>`), `sitemap: manca ${loc}`);
+  });
+  assert.ok(!fs.existsSync(path.join(rootDir, 'view/drive-test.html')));
+  assert.ok(!fs.existsSync(path.join(rootDir, 'assets/js/drive-test-i18n.js')));
 });

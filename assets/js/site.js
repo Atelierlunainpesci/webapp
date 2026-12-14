@@ -8,28 +8,68 @@ const driveConfiguration =
     ? siteConfiguration.drive
     : null;
 
+// Context carried by the floating "Richiedi informazioni" CTA (?da=...),
+// so the main WhatsApp/email messages on the contact page start on topic.
+const contactContexts = {
+  commissioni: {
+    whatsapp: 'contact.whatsappCommission',
+    email: 'contact.emailSubjectCommission',
+    note: 'contact.contextCommission',
+  },
+  'dal-vivo': {
+    whatsapp: 'contact.whatsappEvent',
+    email: 'contact.emailSubjectEvent',
+    note: 'contact.contextEvent',
+  },
+};
+const activeContactContext = () =>
+  contactContexts[new URLSearchParams(location.search).get('da')] || null;
+
 // Apply localized Instagram, WhatsApp, and email links.
+// Runs again on language change so prefilled messages follow the new language.
 const configureContactLinks = () => {
+  const context = activeContactContext();
+
   document.querySelectorAll('[data-ig]').forEach(link => {
-    link.href = siteConfiguration.instagram;
+    if (siteConfiguration.instagram) link.href = siteConfiguration.instagram;
     link.target = '_blank';
     link.rel = 'noopener';
   });
 
   document.querySelectorAll('[data-wa]').forEach(link => {
-    link.href = `https://wa.me/${siteConfiguration.whatsapp}?text=${encodeURIComponent(link.dataset.wa)}`;
+    const message =
+      context && link.hasAttribute('data-contact-main')
+        ? I18N.t(context.whatsapp)
+        : link.dataset.wa;
+    if (siteConfiguration.whatsapp) {
+      link.href = `https://wa.me/${siteConfiguration.whatsapp}?text=${encodeURIComponent(message)}`;
+    }
     link.target = '_blank';
     link.rel = 'noopener';
   });
 
   document.querySelectorAll('[data-mail]').forEach(link => {
-    link.href = `mailto:${siteConfiguration.email}?subject=${encodeURIComponent(link.dataset.mail)}`;
+    const subject =
+      context && link.hasAttribute('data-contact-main')
+        ? I18N.t(context.email)
+        : link.dataset.mail;
+    if (siteConfiguration.email) {
+      link.href = `mailto:${siteConfiguration.email}?subject=${encodeURIComponent(subject)}`;
+    }
   });
 
   document.querySelectorAll('[data-mail-text]').forEach(link => {
-    link.textContent = siteConfiguration.email;
+    if (siteConfiguration.email) link.textContent = siteConfiguration.email;
   });
+
+  const contextNote = selectElement('#contact-context');
+  if (contextNote && context) {
+    contextNote.textContent = I18N.t(context.note);
+    contextNote.hidden = false;
+  }
 };
+
+document.addEventListener('site-language-change', configureContactLinks);
 
 // Reject a pending operation after the requested timeout.
 const withTimeout = (promise, timeoutMilliseconds) =>
@@ -215,7 +255,7 @@ const loadHomePhoto = () => {
       'JPEG',
       'svg',
     ].map(extension =>
-      new URL(`foto/home/${photoElement.dataset.foto}.${extension}`, siteRoot).href,
+      new URL(`foto/home/${photoElement.dataset.photo}.${extension}`, siteRoot).href,
     );
 
     let imageSources = localPhotoUrls;
@@ -226,7 +266,7 @@ const loadHomePhoto = () => {
           homeFiles.find(file =>
             file.name
               .toLowerCase()
-              .startsWith(photoElement.dataset.foto),
+              .startsWith(photoElement.dataset.photo),
           ) || homeFiles[0];
 
         if (matchingFile) {
@@ -247,48 +287,14 @@ const loadHomePhoto = () => {
   });
 };
 
-// Close the hamburger menu and update its accessibility state.
-const closeMenu = () => {
-  const burgerButton = selectElement('#burger');
-  const menuElement = selectElement('#menu');
-  menuElement.hidden = true;
-  burgerButton.setAttribute('aria-expanded', 'false');
-};
-
-// Set up hamburger menu opening, closing, and keyboard behavior.
-const setupHamburgerMenu = () => {
-  const burgerButton = selectElement('#burger');
-  const menuElement = selectElement('#menu');
-
-  if (!burgerButton || !menuElement) return;
-
-  burgerButton.onclick = event => {
-    event.stopPropagation();
-    const shouldOpen = menuElement.hidden;
-    menuElement.hidden = !shouldOpen;
-    burgerButton.setAttribute('aria-expanded', String(shouldOpen));
-  };
-
-  document.addEventListener('click', event => {
-    if (!menuElement.hidden && !menuElement.contains(event.target)) {
-      closeMenu();
-    }
-  });
-
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeMenu();
-  });
-
-  document.addEventListener('site-language-change', () => {
-    if (!menuElement.hidden) closeMenu();
-  });
-};
-
 // Load one gallery from Drive or from its local fallback images.
 const loadGallery = async galleryElement => {
   const sectionName = galleryElement.dataset.gallery;
   const localFolderName = localGalleryFolderNames[sectionName] || sectionName;
-  const maximumPhotos = 12;
+  const maximumPhotos = Math.min(
+    12,
+    parseInt(galleryElement.dataset.limit, 10) || 12,
+  );
   const captionKey = galleryElement.dataset.caption;
   let localFallbackAdded = false;
 
@@ -305,7 +311,10 @@ const loadGallery = async galleryElement => {
     imageElement.alt = imageCaption;
     imageElement.decoding = 'async';
     imageElement.loading = 'lazy';
-    button.setAttribute('aria-label', imageCaption);
+    button.setAttribute(
+      'aria-label',
+      I18N.t('common.enlarge', { caption: imageCaption }),
+    );
     button.append(imageElement);
 
     if (!captionKey) return { container: button, image: imageElement };
@@ -418,7 +427,10 @@ const setupLightbox = () => {
           number: imageElement.dataset.captionNumber,
         });
         imageElement.alt = caption;
-        imageElement.parentElement.setAttribute('aria-label', caption);
+        imageElement.parentElement.setAttribute(
+          'aria-label',
+          I18N.t('common.enlarge', { caption }),
+        );
         const captionElement =
           imageElement.closest('figure')?.querySelector('figcaption');
         if (captionElement) captionElement.textContent = caption;
@@ -498,7 +510,6 @@ const registerServiceWorker = () => {
 const initializeSite = () => {
   configureContactLinks();
   loadHomePhoto();
-  setupHamburgerMenu();
   setupGalleries();
   setupLightbox();
   setupInstallPrompt();
