@@ -97,13 +97,24 @@ async function fetchDriveFiles(query, fields = 'files(id,name)') {
 
     if (pageToken) queryParameters.set('pageToken', pageToken);
 
-    // Fetch Drive files with a 6-second timeout.
-    const driveResponse = await withTimeout(
-      fetch(`https://www.googleapis.com/drive/v3/files?${queryParameters}`, {
-        referrerPolicy: 'no-referrer-when-downgrade',
-      }),
-      6000,
-    );
+    // Fetch Drive files with a 10-second timeout and one retry: a single
+    // slow request used to send a whole gallery to the local placeholders,
+    // which is why galleries disagreed between visits/devices.
+    let driveResponse;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        driveResponse = await withTimeout(
+          fetch(`https://www.googleapis.com/drive/v3/files?${queryParameters}`, {
+            referrerPolicy: 'no-referrer-when-downgrade',
+          }),
+          10000,
+        );
+        if (driveResponse.ok || driveResponse.status < 500 || attempt >= 1) break;
+      } catch (error) {
+        if (attempt >= 1) throw error;
+      }
+      await new Promise(resolve => setTimeout(resolve, 800));
+    }
 
     if (!driveResponse.ok) {
       let errorMessage = '';
@@ -160,64 +171,106 @@ const findFolder = (folderList, possibleNames) =>
     {}
   ).id;
 
-// Fetch and cache Drive photos for a gallery section.
-async function fetchDrivePhotos(sectionName) {
-  const cacheKey = `luna-drive-${sectionName}`;
-  let cachedData = null;
+// Gallery -> Drive subfolder mapping (inside the shared "foto" folder).
+// This is the single replacement point for the real photos: Dal vivo page
+// and the Dal vivo section in Opere both use section "portraits"
+// (Drive folder "ritrattini"); Illustrazioni uses "editorials"
+// (Drive folder "editoriali" or "illustrazioni"). Local files under
+// foto/<folder>/ are abstract placeholders, only a last-resort fallback.
 
-  try {
-    cachedData = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
-  } catch (error) {
-    console.warn('[Drive] Unable to read the session cache.', error);
-  }
-
-  if (cachedData && Date.now() - cachedData.timestamp < 30000) {
-    return cachedData.files;
-  }
-
-  const subfolders = await fetchSubfolders(driveConfiguration.folderId);
-  const photoRootId =
-    findFolder(subfolders, ['foto']) || driveConfiguration.folderId;
-  const sectionFolderId =
-    photoRootId === driveConfiguration.folderId
-      ? findFolder(
-          subfolders,
-          galleryDriveFolderNames[sectionName] || [sectionName],
-        )
-      : findFolder(
-          await fetchSubfolders(photoRootId),
-          galleryDriveFolderNames[sectionName] || [sectionName],
+// Discover the Drive folder ids once per page and share the result between
+// galleries (Opere has three): previously every gallery repeated the same
+// folder requests in parallel, so one could time out while another loaded.
+let driveFoldersPromise = null;
+const discoverDriveFolders = () => {
+  if (!driveFoldersPromise) {
+    driveFoldersPromise = (async () => {
+      const subfolders = await fetchSubfolders(driveConfiguration.folderId);
+      const photoRootId =
+        findFolder(subfolders, ['foto']) || driveConfiguration.folderId;
+      const sectionFolders =
+        photoRootId === driveConfiguration.folderId
+          ? subfolders
+          : await fetchSubfolders(photoRootId);
+      const folderIds = {};
+      Object.keys(galleryDriveFolderNames).forEach(sectionName => {
+        folderIds[sectionName] = findFolder(
+          sectionFolders,
+          galleryDriveFolderNames[sectionName],
         );
+      });
+      return folderIds;
+    })().catch(error => {
+      driveFoldersPromise = null; // allow a later gallery/page to retry
+      throw error;
+    });
+  }
+  return driveFoldersPromise;
+};
 
-  if (!sectionFolderId) {
-    throw new Error(
-      I18N.t('errors.driveFolderNotFound', { name: sectionName }),
-    );
+// Fetch and cache Drive photos for a gallery section.
+const drivePhotosInFlight = {};
+async function fetchDrivePhotos(sectionName) {
+  if (drivePhotosInFlight[sectionName]) {
+    return drivePhotosInFlight[sectionName];
   }
 
-  const files = (
-    await fetchDriveFiles(
-      `'${sectionFolderId}' in parents and trashed=false`,
-      'files(id,name,mimeType,thumbnailLink)',
-    )
-  )
-    .filter(file => file.mimeType && file.mimeType.startsWith('image/'))
-    .sort((firstFile, secondFile) =>
-      firstFile.name.localeCompare(secondFile.name, undefined, { numeric: true }),
-    );
+  const request = (async () => {
+    const cacheKey = `luna-drive-${sectionName}`;
+    let cachedData = null;
 
-  if (files.length) {
     try {
-      sessionStorage.setItem(
-        cacheKey,
-        JSON.stringify({ timestamp: Date.now(), files }),
-      );
+      cachedData = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
     } catch (error) {
-      console.warn('[Drive] Unable to write the session cache.', error);
+      console.warn('[Drive] Unable to read the session cache.', error);
     }
-  }
 
-  return files;
+    // 5 minutes (was 30s): keeps Opere and Dal vivo consistent while
+    // navigating, instead of refetching and possibly falling back.
+    if (cachedData && Date.now() - cachedData.timestamp < 300000) {
+      return cachedData.files;
+    }
+
+    const folderIds = await discoverDriveFolders();
+    const sectionFolderId = folderIds[sectionName];
+
+    if (!sectionFolderId) {
+      throw new Error(
+        I18N.t('errors.driveFolderNotFound', { name: sectionName }),
+      );
+    }
+
+    const files = (
+      await fetchDriveFiles(
+        `'${sectionFolderId}' in parents and trashed=false`,
+        'files(id,name,mimeType,thumbnailLink)',
+      )
+    )
+      .filter(file => file.mimeType && file.mimeType.startsWith('image/'))
+      .sort((firstFile, secondFile) =>
+        firstFile.name.localeCompare(secondFile.name, undefined, { numeric: true }),
+      );
+
+    if (files.length) {
+      try {
+        sessionStorage.setItem(
+          cacheKey,
+          JSON.stringify({ timestamp: Date.now(), files }),
+        );
+      } catch (error) {
+        console.warn('[Drive] Unable to write the session cache.', error);
+      }
+    }
+
+    return files;
+  })();
+
+  drivePhotosInFlight[sectionName] = request;
+  try {
+    return await request;
+  } finally {
+    delete drivePhotosInFlight[sectionName];
+  }
 }
 
 // Build all supported image URLs for a Drive file.
@@ -298,6 +351,23 @@ const loadGallery = async galleryElement => {
   const captionKey = galleryElement.dataset.caption;
   let localFallbackAdded = false;
 
+  // Skeleton placeholders with a fixed aspect ratio: the gallery keeps its
+  // final shape while Drive loads, instead of spinner + empty space.
+  const showSkeletons = () => {
+    galleryElement.replaceChildren();
+    const skeletonCount = Math.min(maximumPhotos, 6);
+    for (let index = 0; index < skeletonCount; index++) {
+      const figure = document.createElement('figure');
+      figure.className = 'gallery-skeleton';
+      figure.setAttribute('aria-hidden', 'true');
+      const box = document.createElement('div');
+      box.className = 'skeleton-box';
+      figure.append(box);
+      if (captionKey) figure.append(document.createElement('figcaption'));
+      galleryElement.append(figure);
+    }
+  };
+
   const createGalleryItem = imageNumber => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -305,15 +375,18 @@ const loadGallery = async galleryElement => {
     button.dataset.lightbox = '';
     const imageElement = new Image();
     const imageCaptionKey = captionKey || 'gallery.work';
-    const imageCaption = I18N.t(imageCaptionKey, { number: imageNumber });
+    const imageCaption = I18N.t(imageCaptionKey);
     imageElement.dataset.captionKey = imageCaptionKey;
     imageElement.dataset.captionNumber = imageNumber;
-    imageElement.alt = imageCaption;
+    imageElement.alt = I18N.t('common.imageAlt', {
+      caption: imageCaption,
+      number: imageNumber,
+    });
     imageElement.decoding = 'async';
     imageElement.loading = 'lazy';
     button.setAttribute(
       'aria-label',
-      I18N.t('common.enlarge', { caption: imageCaption }),
+      I18N.t('common.enlarge', { caption: imageElement.alt }),
     );
     button.append(imageElement);
 
@@ -329,6 +402,8 @@ const loadGallery = async galleryElement => {
   const addLocalGallery = () => {
     if (localFallbackAdded) return;
     localFallbackAdded = true;
+    galleryElement.dataset.source = 'local-fallback';
+    galleryElement.replaceChildren();
     galleryElement.classList.remove('carica');
     for (let imageNumber = 1; imageNumber <= maximumPhotos; imageNumber++) {
       const { container, image: imageElement } = createGalleryItem(imageNumber);
@@ -341,6 +416,7 @@ const loadGallery = async galleryElement => {
     }
   };
 
+  showSkeletons();
   if (driveConfiguration) {
     galleryElement.classList.add('carica');
     try {
@@ -349,6 +425,8 @@ const loadGallery = async galleryElement => {
         maximumPhotos,
       );
       if (driveFiles.length) {
+        galleryElement.dataset.source = 'drive';
+        galleryElement.replaceChildren();
         let failedImages = 0;
         driveFiles.forEach((driveFile, imageIndex) => {
           const { container, image: imageElement } = createGalleryItem(
@@ -390,51 +468,103 @@ const setupGalleries = () => {
     .forEach(galleryElement => loadGallery(galleryElement));
 };
 
-// Open gallery images in a native, keyboard-accessible modal.
+// Open gallery images in a native, keyboard-accessible modal, with
+// previous/next navigation inside the same gallery.
 const setupLightbox = () => {
   const lightbox = selectElement('.lightbox');
   if (!lightbox) return;
 
   const lightboxImage = lightbox.querySelector('img');
   const lightboxCaption = lightbox.querySelector('p');
-  lightbox.querySelector('.lightbox-close').addEventListener('click', () => {
-    lightbox.close();
-  });
+  const closeButton = lightbox.querySelector('.lightbox-close');
+  const previousButton = lightbox.querySelector('.lightbox-prev');
+  const nextButton = lightbox.querySelector('.lightbox-next');
+  let currentTriggers = [];
+  let currentIndex = 0;
+  let lastTrigger = null;
 
-  lightbox.addEventListener('click', event => {
-    if (event.target === lightbox) lightbox.close();
-  });
-
-  document.addEventListener('click', event => {
-    const trigger = event.target.closest('[data-lightbox]');
-    if (!trigger) return;
-    const sourceImage = trigger.querySelector('img');
+  const showCurrent = () => {
+    const trigger = currentTriggers[currentIndex];
+    const sourceImage = trigger && trigger.querySelector('img');
     if (!sourceImage) return;
-
     lightboxImage.src = sourceImage.currentSrc || sourceImage.src;
     lightboxImage.alt = sourceImage.alt;
     lightboxCaption.textContent =
       sourceImage.closest('figure')?.querySelector('figcaption')?.textContent ||
       sourceImage.alt;
-    lightbox.showModal();
+    const multiple = currentTriggers.length > 1;
+    if (previousButton) previousButton.hidden = !multiple;
+    if (nextButton) nextButton.hidden = !multiple;
+  };
+
+  const step = delta => {
+    if (currentTriggers.length < 2) return;
+    currentIndex =
+      (currentIndex + delta + currentTriggers.length) %
+      currentTriggers.length;
+    showCurrent();
+  };
+
+  closeButton.addEventListener('click', () => lightbox.close());
+  if (previousButton) {
+    previousButton.addEventListener('click', () => step(-1));
+  }
+  if (nextButton) nextButton.addEventListener('click', () => step(1));
+
+  lightbox.addEventListener('click', event => {
+    if (event.target === lightbox) lightbox.close();
+  });
+
+  // Arrow keys navigate; Esc is the native <dialog> behaviour.
+  lightbox.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      step(-1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      step(1);
+    }
+  });
+
+  lightbox.addEventListener('close', () => {
+    if (lastTrigger) lastTrigger.focus();
+  });
+
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-lightbox]');
+    if (!trigger) return;
+    const gallery = trigger.closest('.gallery');
+    currentTriggers = gallery
+      ? [...gallery.querySelectorAll('[data-lightbox]')].filter(item =>
+          item.querySelector('img'),
+        )
+      : [trigger];
+    currentIndex = Math.max(0, currentTriggers.indexOf(trigger));
+    lastTrigger = trigger;
+    showCurrent();
+    if (!lightbox.open) lightbox.showModal();
+    closeButton.focus();
   });
 
   document.addEventListener('site-language-change', () => {
     document
       .querySelectorAll('.gallery-image-button img[data-caption-key]')
       .forEach(imageElement => {
-        const caption = I18N.t(imageElement.dataset.captionKey, {
+        const caption = I18N.t(imageElement.dataset.captionKey);
+        const alt = I18N.t('common.imageAlt', {
+          caption,
           number: imageElement.dataset.captionNumber,
         });
-        imageElement.alt = caption;
+        imageElement.alt = alt;
         imageElement.parentElement.setAttribute(
           'aria-label',
-          I18N.t('common.enlarge', { caption }),
+          I18N.t('common.enlarge', { caption: alt }),
         );
         const captionElement =
           imageElement.closest('figure')?.querySelector('figcaption');
         if (captionElement) captionElement.textContent = caption;
       });
+    if (lightbox.open) showCurrent();
   });
 };
 
@@ -506,12 +636,97 @@ const registerServiceWorker = () => {
   }
 };
 
+// Mobile floating CTA: hide while scrolling down so it never sits over
+// buttons/captions, show again scrolling up, at the top and at page end.
+// Desktop (>=900px) is untouched: the button sits in the side margin.
+const setupFloatingCta = () => {
+  const floatingCta = selectElement('.floating-cta');
+  if (!floatingCta) return;
+  const mobileQuery = matchMedia('(max-width: 899px)');
+  let lastScrollY = window.scrollY;
+  let ticking = false;
+
+  const update = () => {
+    ticking = false;
+    if (!mobileQuery.matches) {
+      floatingCta.classList.remove('is-hidden');
+      return;
+    }
+    const scrollY = window.scrollY;
+    const nearBottom =
+      scrollY + window.innerHeight >=
+      document.documentElement.scrollHeight - 240;
+    if (scrollY < 140 || nearBottom || document.activeElement === floatingCta) {
+      floatingCta.classList.remove('is-hidden');
+    } else if (scrollY > lastScrollY + 8) {
+      floatingCta.classList.add('is-hidden');
+    } else if (scrollY < lastScrollY - 8) {
+      floatingCta.classList.remove('is-hidden');
+    }
+    lastScrollY = scrollY;
+  };
+
+  addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true },
+  );
+  mobileQuery.addEventListener('change', update);
+  update();
+};
+
+// One-tap copy for email / Instagram handle on the contact page.
+const setupCopyButtons = () => {
+  const feedback = selectElement('#copy-feedback');
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const value =
+        button.dataset.copy === 'email'
+          ? siteConfiguration.email || 'atelierlunainpesci@gmail.com'
+          : '@atelierlunainpesci';
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(value);
+        copied = true;
+      } catch (error) {
+        const textarea = document.createElement('textarea');
+        textarea.value = value;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.append(textarea);
+        textarea.select();
+        try {
+          copied = document.execCommand('copy');
+        } catch (fallbackError) {
+          copied = false;
+        }
+        textarea.remove();
+      }
+      if (feedback) {
+        feedback.textContent = I18N.t(
+          copied ? 'common.copied' : 'common.copyFailed',
+        );
+        setTimeout(() => {
+          feedback.textContent = '';
+        }, 3000);
+      }
+    });
+  });
+};
+
 // Initialize all shared site behavior.
 const initializeSite = () => {
   configureContactLinks();
   loadHomePhoto();
   setupGalleries();
   setupLightbox();
+  setupFloatingCta();
+  setupCopyButtons();
   setupInstallPrompt();
   setupInstallExperience();
   registerServiceWorker();

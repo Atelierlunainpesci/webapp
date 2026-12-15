@@ -1,3 +1,4 @@
+// Legacy module kept for tests; public pages load assets/js/site.js.
 window.SiteGallery = (() => {
   const siteRoot = new URL('../../', document.currentScript.src);
   const siteConfiguration = window.SITE_CONFIG || {};
@@ -38,7 +39,7 @@ window.SiteGallery = (() => {
         fetch(`https://www.googleapis.com/drive/v3/files?${queryParameters}`, {
           referrerPolicy: 'no-referrer-when-downgrade',
         }),
-        6000,
+        10000,
       );
 
       if (!driveResponse.ok) {
@@ -103,7 +104,7 @@ window.SiteGallery = (() => {
       console.warn('[Drive] Unable to read the session cache.', error);
     }
 
-    if (cachedData && Date.now() - cachedData.timestamp < 30000) {
+    if (cachedData && Date.now() - cachedData.timestamp < 300000) {
       return cachedData.files;
     }
 

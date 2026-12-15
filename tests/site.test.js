@@ -381,3 +381,41 @@ test('sitemap lists every public page and drive-test is not shipped', () => {
   assert.ok(!fs.existsSync(path.join(rootDir, 'view/drive-test.html')));
   assert.ok(!fs.existsSync(path.join(rootDir, 'assets/js/drive-test-i18n.js')));
 });
+
+
+// --- Correzioni 14/12/2026 ---
+test('commissioni page presents itself as Commissioni, not In atelier', () => {
+  const html = readPage('view/commissioni.html');
+  assert.ok(html.includes('data-i18n="commissions.heading">Commissioni</h1>'));
+  assert.ok(html.includes('Commissioni · Atelier Luna in Pesci'));
+  assert.ok(!html.includes('<h1 data-i18n="services.commissions.heading">'));
+});
+
+test('desktop top nav includes Commissioni and Dal vivo with own current state', () => {
+  publicPages.forEach(page => {
+    const html = readPage(page);
+    const topNav = html.match(/<nav class="top-nav"[\s\S]*?<\/nav>/)[0];
+    assert.equal((topNav.match(/<a /g) || []).length, 6, `${page}: top nav != 6 voci`);
+  });
+  assert.ok(readPage('view/commissioni.html').includes('href="commissioni.html" aria-current="page"'));
+  assert.ok(readPage('view/dal-vivo.html').includes('href="dal-vivo.html" aria-current="page"'));
+});
+
+test('no esempio/example captions remain and footer is coherent everywhere', () => {
+  const i18n = fs.readFileSync(path.join(rootDir, 'assets/js/i18n.js'), 'utf8');
+  assert.ok(!/esempio \{number\}|example \{number\}/.test(i18n));
+  publicPages.forEach(page => {
+    const html = readPage(page);
+    assert.ok(html.includes('atelierlunainpesci@gmail.com'), `${page}: email footer mancante`);
+    assert.ok(html.includes('@atelierlunainpesci'), `${page}: instagram footer mancante`);
+  });
+});
+
+test('lightbox pages have prev/next and contatti has copy buttons', () => {
+  ['index.html', 'view/opere.html', 'view/commissioni.html', 'view/dal-vivo.html'].forEach(page => {
+    const html = readPage(page);
+    assert.ok(html.includes('lightbox-prev') && html.includes('lightbox-next'), `${page}: frecce lightbox mancanti`);
+  });
+  const contatti = readPage('view/contatti.html');
+  assert.ok(contatti.includes('data-copy="email"') && contatti.includes('data-copy="instagram"'));
+});

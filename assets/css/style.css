@@ -903,3 +903,72 @@ footer a {
   line-height: 1.2;
   margin: 30px 0 14px
 }
+
+/* CORREZIONI 14/12/2026: navigazione, floating mobile, skeleton, desktop */
+/* Menu desktop: Commissioni/Dal vivo solo quando c'è spazio (>=1180px) */
+.top-nav-extra { display: none }
+@media (min-width:1180px) {
+  header { max-width: 1240px }
+  .top-nav a { padding: 10px 11px; font-size: .98rem }
+  .top-nav .top-nav-extra { display: block }
+  .top-nav a.is-current-section { background: transparent; box-shadow: none }
+}
+@media (min-width:900px) and (max-width:1179px) {
+  /* pagina figlia di Idee: stato genitore distinto, non pagina corrente */
+  .top-nav a.is-current-section { background: transparent; box-shadow: inset 0 -3px 0 var(--ochre); border-radius: 0 }
+}
+/* Bottom nav: stato genitore (Commissioni/Dal vivo) distinto dalla pagina corrente */
+.bottom-nav a[aria-current="true"] {
+  color: var(--accent);
+  background: transparent;
+  box-shadow: inset 0 3px 0 var(--ochre)
+}
+/* Floating mobile: compatta e si nasconde scorrendo in giù (classe da site.js) */
+.floating-cta { transition: transform .25s ease, opacity .25s ease }
+@media (max-width:899px) {
+  .floating-cta { left: auto; right: 16px; transform: none; padding: 12px 22px; font-size: 1rem }
+  .floating-cta.is-hidden {
+    transform: translateY(calc(100% + var(--bottom-nav-height) + 24px));
+    opacity: 0;
+    pointer-events: none
+  }
+}
+/* Gallerie: skeleton con aspect-ratio fisso, niente spinner su spazio vuoto */
+.gallery.carica { min-height: 0; background: transparent }
+.gallery.carica::after { display: none }
+.gallery .gallery-skeleton { margin: 0; border-radius: 18px; overflow: hidden; background: var(--paper) }
+.gallery .gallery-skeleton .skeleton-box {
+  aspect-ratio: 1;
+  background: linear-gradient(120deg, var(--placeholder-1), var(--placeholder-2), var(--placeholder-3));
+  opacity: .45;
+  animation: skeleton-pulse 1.4s ease-in-out infinite
+}
+.gallery .gallery-skeleton figcaption { height: 42px }
+@keyframes skeleton-pulse { 50% { opacity: .2 } }
+@media (prefers-reduced-motion:reduce) {
+  .gallery .gallery-skeleton .skeleton-box { animation: none }
+}
+/* Lightbox prev/next */
+.lightbox-prev, .lightbox-next {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 48px; height: 48px; border: 0; border-radius: 50%;
+  background: var(--accent); color: var(--button-ink);
+  font: inherit; font-size: 1.8rem; line-height: 1; cursor: pointer
+}
+.lightbox-prev { left: 10px }
+.lightbox-next { right: 10px }
+.lightbox-prev[hidden], .lightbox-next[hidden] { display: none }
+/* Footer coerente */
+.footer-links { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center }
+.footer-links a { overflow-wrap: anywhere }
+/* Contatti: copia con un tocco */
+.copy-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 20px 0 0 }
+.copy-btn { border: 0; font: inherit; cursor: pointer }
+#copy-feedback { font-weight: 700 }
+/* Paragrafi leggibili */
+main > p, .portfolio-sezione > p { max-width: 68ch }
+/* Desktop: passi in due colonne */
+@media (min-width:900px) {
+  .passi { grid-template-columns: 1fr 1fr; max-width: none }
+  .passi li { align-items: flex-start }
+}
