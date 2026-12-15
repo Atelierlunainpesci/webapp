@@ -37,7 +37,7 @@
         viewBox="0 0 32 32" aria-hidden="true">
         <path d="M20 3a13 13 0 1 0 9 22A11 11 0 0 1 20 3z" fill="currentColor" />
       </svg><span data-i18n="common.brandName">Atelier Luna in Pesci</span></a>
-    <nav class="top-nav" aria-label="Menu principale" data-i18n-attr="aria-label:common.mainMenu"><a href="../index.html" data-i18n="common.home">Home</a><a href="opere.html" data-i18n="common.works">Opere</a><a href="explore-ideas.html" data-i18n="common.ideas">Idee</a><a href="contatti.html" aria-current="page" data-i18n="common.contact">Contatti</a></nav>
+    <nav class="top-nav" aria-label="Menu principale" data-i18n-attr="aria-label:common.mainMenu"><a href="../index.html" data-i18n="common.home">Home</a><a href="opere.html" data-i18n="common.works">Opere</a><a class="top-nav-extra" href="commissioni.html" data-i18n="common.commissions">Commissioni</a><a class="top-nav-extra" href="dal-vivo.html" data-i18n="common.live">Dal vivo</a><a href="explore-ideas.html" data-i18n="common.ideas">Idee</a><a href="contatti.html" aria-current="page" data-i18n="common.contact">Contatti</a></nav>
     <div class="header-actions">
       <a class="install-link" href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a>
       <button id="language-toggle" type="button" aria-label="Passa all’inglese" title="Passa all’inglese">EN</button>
@@ -68,22 +68,27 @@
           <path d="m3 7 9 6 9-6" />
         </svg><span><strong data-i18n="contact.emailCta">Inviami una mail</strong><small data-mail-text>atelierlunainpesci@gmail.com</small></span></a>
     </div>
+    <p class="copy-actions">
+      <button class="btn alt copy-btn" type="button" data-copy="email" data-i18n="common.copyEmail">Copia email</button>
+      <button class="btn alt copy-btn" type="button" data-copy="instagram" data-i18n="common.copyInstagram">Copia @atelierlunainpesci</button>
+      <span id="copy-feedback" role="status" aria-live="polite"></span>
+    </p>
     <section class="guida-contatto">
       <h2 data-i18n="contact.guideHeading">Cosa scrivermi</h2>
       <p data-i18n="contact.guideIntro">Due righe bastano per iniziare: ecco cosa mi aiuta a risponderti bene.</p>
       <div class="card-grid">
         <article class="servizio-card">
-          <h3 data-i18n="contact.commissionTitle">Per un'opera in atelier</h3>
+          <h3 data-i18n="contact.commissionTitle">Per una commissione in atelier</h3>
           <ul>
             <li data-i18n="contact.commissionItem1">Per chi è l'opera e in che occasione</li>
             <li data-i18n="contact.commissionItem2">Cosa vuoi esprimere e in che stile la immagini</li>
             <li data-i18n="contact.commissionItem3">Se hai una data in mente per la consegna</li>
           </ul>
           <p class="azioni">
-            <a class="btn" data-wa="Ciao! Vorrei informazioni per un'opera in atelier." data-i18n-attr="data-wa:contact.whatsappCommission"
-              href="https://wa.me/393405241284?text=Ciao!%20Vorrei%20informazioni%20per%20un'opera%20in%20atelier." target="_blank" rel="noopener"><span data-i18n="common.whatsapp">WhatsApp</span></a>
-            <a class="btn alt" data-mail="Informazioni per un'opera in atelier" data-i18n-attr="data-mail:contact.emailSubjectCommission"
-              href="mailto:atelierlunainpesci@gmail.com?subject=Informazioni%20per%20un'opera%20in%20atelier"><span data-i18n="contact.emailCta">Inviami una mail</span></a>
+            <a class="btn" data-wa="Ciao! Vorrei informazioni per una commissione in atelier." data-i18n-attr="data-wa:contact.whatsappCommission"
+              href="https://wa.me/393405241284?text=Ciao!%20Vorrei%20informazioni%20per%20una%20commissione%20in%20atelier." target="_blank" rel="noopener"><span data-i18n="common.whatsapp">WhatsApp</span></a>
+            <a class="btn alt" data-mail="Informazioni per una commissione in atelier" data-i18n-attr="data-mail:contact.emailSubjectCommission"
+              href="mailto:atelierlunainpesci@gmail.com?subject=Informazioni%20per%20una%20commissione%20in%20atelier"><span data-i18n="contact.emailCta">Inviami una mail</span></a>
           </p>
         </article>
         <article class="servizio-card">
@@ -104,7 +109,7 @@
     </section>
   </main>
   <nav class="bottom-nav" aria-label="Navigazione principale" data-i18n-attr="aria-label:common.bottomNav"><a href="../index.html" data-i18n="common.home">Home</a><a href="opere.html" data-i18n="common.works">Opere</a><a href="explore-ideas.html" data-i18n="common.ideas">Idee</a><a href="contatti.html" aria-current="page" data-i18n="common.contact">Contatti</a></nav>
-  <footer><span data-i18n="common.footer">© 2026 Atelier Luna in Pesci</span><a href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a></footer>
+  <footer><span data-i18n="common.footer">© 2026 Atelier Luna in Pesci</span><span class="footer-links"><a href="mailto:atelierlunainpesci@gmail.com">atelierlunainpesci@gmail.com</a><a data-ig href="https://www.instagram.com/atelierlunainpesci/" target="_blank" rel="noopener">@atelierlunainpesci</a><a href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a></span></footer>
   <script src="../assets/js/i18n.js"></script>
   <script src="../assets/js/config.js"></script>
   <script src="../assets/js/site.js"></script>

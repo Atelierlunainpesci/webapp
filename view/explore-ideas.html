@@ -37,7 +37,7 @@
         viewBox="0 0 32 32" aria-hidden="true">
         <path d="M20 3a13 13 0 1 0 9 22A11 11 0 0 1 20 3z" fill="currentColor" />
       </svg><span data-i18n="common.brandName">Atelier Luna in Pesci</span></a>
-    <nav class="top-nav" aria-label="Menu principale" data-i18n-attr="aria-label:common.mainMenu"><a href="../index.html" data-i18n="common.home">Home</a><a href="opere.html" data-i18n="common.works">Opere</a><a href="explore-ideas.html" aria-current="page" data-i18n="common.ideas">Idee</a><a href="contatti.html" data-i18n="common.contact">Contatti</a></nav>
+    <nav class="top-nav" aria-label="Menu principale" data-i18n-attr="aria-label:common.mainMenu"><a href="../index.html" data-i18n="common.home">Home</a><a href="opere.html" data-i18n="common.works">Opere</a><a class="top-nav-extra" href="commissioni.html" data-i18n="common.commissions">Commissioni</a><a class="top-nav-extra" href="dal-vivo.html" data-i18n="common.live">Dal vivo</a><a href="explore-ideas.html" aria-current="page" data-i18n="common.ideas">Idee</a><a href="contatti.html" data-i18n="common.contact">Contatti</a></nav>
     <div class="header-actions">
       <a class="install-link" href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a>
       <button id="language-toggle" type="button" aria-label="Passa all’inglese" title="Passa all’inglese">EN</button>
@@ -48,9 +48,9 @@
     <p class="lead" data-i18n="services.intro">Due modi per portare un po' d'arte nella tua vita.</p>
     <div class="card-grid">
       <article class="servizio-card">
-        <h2 data-i18n="services.commissions.heading">In atelier</h2>
+        <h2 data-i18n="common.commissions">Commissioni</h2>
         <p data-i18n="services.commissions.description">Opere create su misura per te: ritratti, illustrazioni e dipinti da regalare o da tenere.</p>
-        <a class="btn" href="commissioni.html" aria-label="Scopri le opere in atelier"
+        <a class="btn" href="commissioni.html" aria-label="Scopri le commissioni in atelier"
           data-i18n-attr="aria-label:services.commissions.linkLabel"><span data-i18n="common.discover">Scopri di più</span></a>
       </article>
       <article class="servizio-card">
@@ -61,10 +61,25 @@
           data-i18n-attr="aria-label:services.portraits.linkLabel"><span data-i18n="common.discover">Scopri di più</span></a>
       </article>
     </div>
+    <section class="home-sezione">
+      <h2 data-i18n="ideas.startHeading">Non sai da dove iniziare?</h2>
+      <div class="card-grid">
+        <article class="servizio-card">
+          <h3 data-i18n="common.works">Opere</h3>
+          <p data-i18n="portfolio.intro">Una selezione di lavori e momenti dal vivo, tra ritratti, illustrazioni e incontri.</p>
+          <a class="btn alt" href="opere.html" data-i18n="common.seeWorks">Vedi tutte le opere</a>
+        </article>
+        <article class="servizio-card">
+          <h3 data-i18n="contact.heading">Contattami</h3>
+          <p data-i18n="contact.intro">Scegli il canale che preferisci: ti rispondo appena posso.</p>
+          <a class="btn alt" href="contatti.html" data-i18n="common.contact">Contatti</a>
+        </article>
+      </div>
+    </section>
   </main>
   <a class="floating-cta" href="contatti.html?da=idee"><span data-i18n="common.requestInfo">Richiedi informazioni</span></a>
   <nav class="bottom-nav" aria-label="Navigazione principale" data-i18n-attr="aria-label:common.bottomNav"><a href="../index.html" data-i18n="common.home">Home</a><a href="opere.html" data-i18n="common.works">Opere</a><a href="explore-ideas.html" aria-current="page" data-i18n="common.ideas">Idee</a><a href="contatti.html" data-i18n="common.contact">Contatti</a></nav>
-  <footer><span data-i18n="common.footer">© 2026 Atelier Luna in Pesci</span><a href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a></footer>
+  <footer><span data-i18n="common.footer">© 2026 Atelier Luna in Pesci</span><span class="footer-links"><a href="mailto:atelierlunainpesci@gmail.com">atelierlunainpesci@gmail.com</a><a data-ig href="https://www.instagram.com/atelierlunainpesci/" target="_blank" rel="noopener">@atelierlunainpesci</a><a href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a></span></footer>
   <script src="../assets/js/i18n.js"></script>
   <script src="../assets/js/config.js"></script>
   <script src="../assets/js/site.js"></script>
