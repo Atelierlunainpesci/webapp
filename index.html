@@ -7,11 +7,11 @@
   <title data-i18n="page.home.title">Atelier Luna in Pesci · Chi sono</title>
   <meta name="description" content="Atelier Luna in Pesci: ritratti, illustrazioni e live sketching per eventi e matrimoni. Scopri chi sono." data-i18n-attr="content:page.home.description">
   <link rel="canonical" href="https://atelierlunainpesci.github.io/webapp/">
-  <meta name="theme-color" content="#AF7C30" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#75551F" media="(prefers-color-scheme: dark)">
-  <script src="assets/js/theme.js"></script>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#F7F0E6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#332A26" media="(prefers-color-scheme: dark)">
+  <script src="assets/js/theme.js?v=3.1.0"></script>
+  <link rel="manifest" href="manifest.webmanifest?v=3.1.0">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=3.1.0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Luna in Pesci" data-i18n-attr="content:common.appTitle">
@@ -23,11 +23,11 @@
   <meta property="og:description" content="Atelier Luna in Pesci: ritratti, illustrazioni e live sketching per eventi e matrimoni. Scopri chi sono." data-i18n-attr="content:page.home.description">
   <meta property="og:image" content="https://atelierlunainpesci.github.io/webapp/foto/home/chi-sono.jpeg">
   <meta property="og:image:alt" content="Ritratto dell'artista di Atelier Luna in Pesci">
-  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon.svg?v=3.1.0" type="image/svg+xml">
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Fraunces:wght@500;700&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=3.1.0">
   <script
     type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Atelier Luna in Pesci","description":"Opere realizzate in atelier, illustrazioni e ritratti dal vivo.","email":"atelierlunainpesci@gmail.com"}</script>
   <noscript>
@@ -49,23 +49,31 @@
     <nav class="top-nav" aria-label="Menu principale" data-i18n-attr="aria-label:common.mainMenu"><a href="index.html" aria-current="page" data-i18n="common.home">Home</a><a href="view/opere.html" data-i18n="common.works">Opere</a><a class="top-nav-extra" href="view/commissioni.html" data-i18n="common.commissions">Commissioni</a><a class="top-nav-extra" href="view/dal-vivo.html" data-i18n="common.live">Dal vivo</a><a href="view/explore-ideas.html" data-i18n="common.ideas">Idee</a><a href="view/contatti.html" data-i18n="common.contact">Contatti</a></nav>
     <div class="header-actions">
       <a class="install-link" href="view/installa.html" data-install-link data-i18n="common.install">Installa l'app</a>
-      <button id="language-toggle" type="button" aria-label="Passa all’inglese" title="Passa all’inglese">EN</button>
+      <div class="language-switch" role="group" aria-label="Lingua / Language" data-i18n-attr="aria-label:common.language"><button class="language-option" type="button" data-language="it" aria-pressed="true" aria-label="Italiano" title="Italiano"><span class="language-flag" aria-hidden="true">🇮🇹</span><span>IT</span></button><button class="language-option" type="button" data-language="en" aria-pressed="false" aria-label="English" title="English"><span class="language-flag" aria-hidden="true">🇬🇧</span><span>EN</span></button></div>
     </div>
   </header>
   <main id="main">
-    <!-- TESTO DI PROVA: sostituisci con la tua presentazione -->
     <section class="chi">
-      <h1 data-i18n="home.heading">Chi sono</h1>
+      <h1 data-i18n="home.heading">Ciao, sono Isabella</h1>
       <div class="fotobox"><button class="photo-trigger" type="button" data-lightbox aria-label="Ingrandisci la foto"
           data-i18n-attr="aria-label:common.enlargePhoto"><img class="foto" data-photo="chi-sono"
             src="foto/home/chi-sono.jpeg" alt="L'artista dipinge un gatto tra i girasoli, vista dall'alto"
             data-i18n-attr="alt:home.photoAlt" fetchpriority="high"></button></div>
       <div class="testo">
-        <p data-i18n="home.paragraph1">Ciao, sono l'artista di Atelier Luna in Pesci. Dipingo ritratti, illustrazioni e piccoli mondi pieni di colore, tra acquerello e matita.</p>
-        <p data-i18n="home.paragraph2">Mi piace raccontare le persone attraverso i loro dettagli: un sorriso, uno sguardo, un gesto. Qui trovi i miei lavori e i modi per lavorare insieme.</p>
+        <p class="sottotitolo" data-i18n="home.subtitle">Illustratrice a Roma, tra acquerello e live-sketching</p>
+        <p data-i18n="home.paragraph1">Sono Isabella, l'artista dietro Atelier Luna in Pesci. Il nome racconta il mio modo di sentire: molta sensibilità, emozione facile e un bisogno profondo di creare.</p>
+        <p data-i18n="home.paragraph2">Per tanto tempo ho tenuto la mia indole artistica in un cassetto. Poi ho scoperto l'acquerello e me ne sono innamorata: da allora è il mio linguaggio principale, delicato e luminoso.</p>
+        <p data-i18n="home.paragraph3">Dipingo persone e i legami che le uniscono, ridò colore e calore a foto d'epoca e non resisto ai gatti, che tornano spesso tra i miei soggetti.</p>
+        <p data-i18n="home.paragraph4">Se hai una foto del cuore — un volto, un momento, qualcuno che ami — posso trasformarla in un'opera da conservare. Lavoro su commissione, dal vivo a matrimoni ed eventi e in workshop per chi vuole provare a dipingere.</p>
+        <ul class="service-tags" aria-label="Servizi" data-i18n-attr="aria-label:home.servicesLabel">
+          <li data-i18n="common.commissions">Commissioni</li>
+          <li data-i18n="home.tagLive">Live-sketching matrimoni ed eventi</li>
+          <li data-i18n="home.tagPortraits">Ritrattini a portar via</li>
+          <li data-i18n="common.workshops">Workshop</li>
+        </ul>
+        <p class="azioni"><a class="btn" data-google-form href="https://docs.google.com/forms/d/e/1FAIpQLSd69t4IfoGlFpQZfy2WStFRyI-GEaBT8ffsSqgIN6HynO9esw/viewform?usp=publish-editor" target="_blank" rel="noopener" data-i18n="common.requestQuote">Richiedi un preventivo</a><a class="btn alt" href="view/opere.html" data-i18n="common.seeWorks">Vedi tutte le opere</a></p>
       </div>
     </section>
-    <p class="continua"><a href="#servizi"><span data-i18n="common.continue">Continua</span> <span aria-hidden="true">↓</span></a></p>
     <section id="servizi" class="home-sezione">
       <h2 data-i18n="home.servicesHeading">Come posso aiutarti</h2>
       <div class="card-grid">
@@ -82,9 +90,15 @@
           <a class="btn" href="view/dal-vivo.html" aria-label="Scopri i ritratti dal vivo per eventi"
             data-i18n-attr="aria-label:services.portraits.linkLabel"><span data-i18n="common.discover">Scopri di più</span></a>
         </article>
+        <article class="servizio-card">
+          <h3 data-i18n="common.workshops">Workshop</h3>
+          <p class="sottotitolo" data-i18n="services.workshops.subtitle">Acquerello per principianti, anche en plein air</p>
+          <p data-i18n="services.workshops.description">Incontri per avvicinarsi all'acquerello con calma, anche all'aperto, e laboratori speciali come la pittura con il caffè.</p>
+          <a class="btn" href="view/contatti.html?da=workshop" aria-label="Chiedi informazioni sui workshop"
+            data-i18n-attr="aria-label:services.workshops.linkLabel"><span data-i18n="common.requestInfo">Richiedi informazioni</span></a>
+        </article>
       </div>
     </section>
-    <p class="continua"><a href="#anteprima-opere"><span data-i18n="common.continue">Continua</span> <span aria-hidden="true">↓</span></a></p>
     <section id="anteprima-opere" class="home-sezione">
       <h2 data-i18n="portfolio.heading">Le mie opere</h2>
       <p class="lead" data-i18n="portfolio.intro">Una selezione di lavori e momenti dal vivo, tra ritratti, illustrazioni e incontri.</p>
@@ -92,19 +106,20 @@
       <p class="azioni"><a class="btn alt" href="view/opere.html" data-i18n="common.seeWorks">Vedi tutte le opere</a></p>
     </section>
   </main>
-  <a class="floating-cta" href="view/contatti.html?da=home"><span data-i18n="common.requestInfo">Richiedi informazioni</span></a>
+  <a class="floating-cta" href="view/contatti.html?da=home" aria-label="Richiedi informazioni" data-i18n-attr="aria-label:common.requestInfo"><span class="floating-icon" aria-hidden="true">✉</span><span class="floating-label-full" data-i18n="common.requestInfo">Richiedi informazioni</span><span class="floating-label-short" data-i18n="common.requestInfoShort">Info</span></a>
   <nav class="bottom-nav" aria-label="Navigazione principale" data-i18n-attr="aria-label:common.bottomNav"><a href="index.html" aria-current="page" data-i18n="common.home">Home</a><a href="view/opere.html" data-i18n="common.works">Opere</a><a href="view/explore-ideas.html" data-i18n="common.ideas">Idee</a><a href="view/contatti.html" data-i18n="common.contact">Contatti</a></nav>
-  <footer><span data-i18n="common.footer">© 2026 Atelier Luna in Pesci</span><span class="footer-links"><a href="mailto:atelierlunainpesci@gmail.com">atelierlunainpesci@gmail.com</a><a data-ig href="https://www.instagram.com/atelierlunainpesci/" target="_blank" rel="noopener">@atelierlunainpesci</a><a href="view/installa.html" data-install-link data-i18n="common.install">Installa l'app</a></span></footer>
+  <footer><span data-i18n="common.footer">© 2026 Atelier Luna in Pesci</span><span class="footer-links"><a data-google-form href="https://docs.google.com/forms/d/e/1FAIpQLSd69t4IfoGlFpQZfy2WStFRyI-GEaBT8ffsSqgIN6HynO9esw/viewform?usp=publish-editor" target="_blank" rel="noopener" data-i18n="common.requestQuote">Richiedi un preventivo</a><a href="mailto:atelierlunainpesci@gmail.com">atelierlunainpesci@gmail.com</a><a data-ig href="https://www.instagram.com/atelierlunainpesci/" target="_blank" rel="noopener">@atelierlunainpesci</a><a href="view/installa.html" data-install-link data-i18n="common.install">Installa l'app</a></span></footer>
   <dialog class="lightbox" aria-label="Anteprima immagine" data-i18n-attr="aria-label:common.photoPreview">
     <button class="lightbox-close" type="button" aria-label="Chiudi" data-i18n-attr="aria-label:common.close">×</button>
     <button class="lightbox-prev" type="button" aria-label="Immagine precedente" data-i18n-attr="aria-label:common.previousImage">‹</button>
     <button class="lightbox-next" type="button" aria-label="Immagine successiva" data-i18n-attr="aria-label:common.nextImage">›</button>
+    <p class="lightbox-counter" aria-live="polite"></p>
     <img alt="">
-    <p></p>
+    <p class="lightbox-caption"></p>
   </dialog>
-  <script src="assets/js/i18n.js"></script>
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/site.js"></script>
+  <script src="assets/js/i18n.js?v=3.1.0"></script>
+  <script src="assets/js/config.js?v=3.1.0"></script>
+  <script src="assets/js/site.js?v=3.1.0"></script>
 </body>
 
 </html>

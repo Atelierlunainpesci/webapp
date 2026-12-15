@@ -228,24 +228,33 @@ test('gallery uses lazy local images when every Drive preview fails', async () =
   );
 });
 
-test('language toggle displays the destination language code and accessible label', () => {
-  const languageButton = new FakeElement();
+test('language switch buttons set locale, active state and persistence', () => {
+  const makeOption = language => {
+    const el = new FakeElement({ language });
+    el.classList.toggle = (name, force) => {
+      if (force) el.classes.add(name); else el.classes.delete(name);
+    };
+    return el;
+  };
+  const itButton = makeOption('it');
+  const enButton = makeOption('en');
+  const documentHandlers = {};
+  const stored = {};
   const document = {
     documentElement: { lang: '' },
-    querySelector(selector) {
-      return selector === '#language-toggle' ? languageButton : null;
+    querySelector() { return null; },
+    querySelectorAll(selector) {
+      return selector === '[data-language]' ? [itButton, enButton] : [];
     },
-    querySelectorAll() {
-      return [];
-    },
+    addEventListener(name, handler) { documentHandlers[name] = handler; },
     dispatchEvent() {},
   };
   const context = vm.createContext({
     CustomEvent: class {},
     document,
     localStorage: {
-      getItem: () => null,
-      setItem() {},
+      getItem: key => stored[key] || null,
+      setItem(key, value) { stored[key] = value; },
     },
     window: {},
     console: { warn() {} },
@@ -256,12 +265,24 @@ test('language toggle displays the destination language code and accessible labe
   });
 
   vm.runInContext(i18nScript, context);
-  assert.equal(languageButton.textContent, 'EN');
-  assert.equal(languageButton.attributes['aria-label'], 'Passa all’inglese');
+  assert.equal(itButton.attributes['aria-pressed'], 'true');
+  assert.equal(enButton.attributes['aria-pressed'], 'false');
 
-  languageButton.listeners.click[0]();
-  assert.equal(languageButton.textContent, 'IT');
-  assert.equal(languageButton.attributes['aria-label'], 'Switch language to Italian');
+  // Click lands on the flag span inside the EN button: delegation via
+  // closest('[data-language]') must still switch language.
+  documentHandlers.click({
+    target: { closest: selector => (selector === '[data-language]' ? enButton : null) },
+  });
+  assert.equal(stored['site-language'], 'en');
+  assert.equal(document.documentElement.lang, 'en');
+  assert.equal(enButton.attributes['aria-pressed'], 'true');
+  assert.ok(enButton.classes.has('is-active'));
+
+  documentHandlers.click({
+    target: { closest: selector => (selector === '[data-language]' ? itButton : null) },
+  });
+  assert.equal(stored['site-language'], 'it');
+  assert.equal(itButton.attributes['aria-pressed'], 'true');
 });
 
 // --- Struttura pagine pubbliche (versione migliorata) ---
@@ -285,7 +306,7 @@ test('every public page has a 4-item bottom nav, no burger, and one h1', () => {
     assert.equal((bottomNav[0].match(/<a /g) || []).length, 4, `${page}: bottom nav != 4 voci`);
     assert.ok(!html.includes('id="burger"'), `${page}: burger ancora presente`);
     assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${page}: h1 != 1`);
-    assert.ok(html.includes('id="language-toggle"'), `${page}: toggle lingua mancante`);
+    assert.ok(html.includes('data-language="it"') && html.includes('data-language="en"'), `${page}: selettore lingua mancante`);
     assert.ok(html.includes('data-install-link'), `${page}: link installa mancante`);
   });
 });
@@ -418,4 +439,146 @@ test('lightbox pages have prev/next and contatti has copy buttons', () => {
   });
   const contatti = readPage('view/contatti.html');
   assert.ok(contatti.includes('data-copy="email"') && contatti.includes('data-copy="instagram"'));
+});
+
+// --- V3 15/12/2026 ---
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd69t4IfoGlFpQZfy2WStFRyI-GEaBT8ffsSqgIN6HynO9esw/viewform?usp=publish-editor';
+
+test('no Continua scroll strips remain anywhere in the UI', () => {
+  publicPages.forEach(page => {
+    const html = readPage(page);
+    assert.ok(!html.includes('class="continua"'), `${page}: striscia Continua ancora presente`);
+    assert.ok(!html.includes('common.continue'), `${page}: chiave Continua ancora usata`);
+    assert.ok(!/>Continua</.test(html), `${page}: testo Continua ancora presente`);
+  });
+  const css = fs.readFileSync(path.join(rootDir, 'assets/css/style.css'), 'utf8');
+  assert.ok(!css.includes('.continua {'), 'css: regole .continua orfane');
+  const i18n = fs.readFileSync(path.join(rootDir, 'assets/js/i18n.js'), 'utf8');
+  assert.ok(!i18n.includes('common.continue'), 'i18n: chiave Continua orfana');
+});
+
+test('google form quote link is centralised in config and used as CTA', () => {
+  const config = fs.readFileSync(path.join(rootDir, 'assets/js/config.js'), 'utf8');
+  assert.ok(config.includes(`googleFormUrl: '${FORM_URL}'`), 'config: GOOGLE_FORM_URL mancante/diverso');
+  ['index.html', 'view/contatti.html', 'view/commissioni.html', 'view/dal-vivo.html', 'view/explore-ideas.html']
+    .forEach(page => {
+      const html = readPage(page);
+      assert.ok(html.includes('data-google-form'), `${page}: CTA preventivo mancante`);
+      assert.ok(html.includes(FORM_URL), `${page}: fallback href form mancante`);
+      assert.ok(html.includes('target="_blank" rel="noopener"'), `${page}: form deve aprire nuova scheda sicura`);
+    });
+  const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
+  assert.ok(site.includes('[data-google-form]') && site.includes('googleFormUrl'),
+    'site.js: i pulsanti form devono leggere la config centrale');
+});
+
+test('home presents Isabella with services from Instagram facts', () => {
+  const html = readPage('index.html');
+  assert.ok(html.includes('Ciao, sono Isabella'));
+  ['home.paragraph1', 'home.paragraph2', 'home.paragraph3', 'home.paragraph4',
+   'home.tagLive', 'home.tagPortraits'].forEach(key =>
+    assert.ok(html.includes(`data-i18n="${key}"`), `home: manca ${key}`));
+  const i18n = fs.readFileSync(path.join(rootDir, 'assets/js/i18n.js'), 'utf8');
+  ['Isabella', 'Roma', 'Luna in Pesci', 'acquerello', 'matrimoni', 'workshop', 'gatti']
+    .forEach(word => assert.ok(i18n.includes(word), `i18n: descrizione artista senza ${word}`));
+  assert.ok(html.includes('data-i18n="common.workshops"'), 'home: card workshop mancante');
+  assert.ok(readPage('view/explore-ideas.html').includes('data-i18n="common.workshops"'),
+    'idee: card workshop mancante');
+});
+
+test('language switch is explicit flags with active state on every page', () => {
+  publicPages.forEach(page => {
+    const html = readPage(page);
+    assert.ok(html.includes('class="language-switch"'), `${page}: switch lingua mancante`);
+    assert.ok(html.includes('🇮🇹') && html.includes('🇬🇧'), `${page}: bandiere mancanti`);
+    assert.ok(html.includes('aria-pressed="true"'), `${page}: stato attivo lingua mancante`);
+    assert.ok(!html.includes('id="language-toggle"'), `${page}: vecchio toggle ancora presente`);
+  });
+  const i18n = fs.readFileSync(path.join(rootDir, 'assets/js/i18n.js'), 'utf8');
+  assert.ok(i18n.includes("closest('[data-language]')"), 'i18n: delega click bandiere mancante');
+  assert.ok(i18n.includes("localStorage.setItem('site-language'"), 'i18n: persistenza lingua mancante');
+});
+
+test('service worker cache version is bumped and update-safe', () => {
+  const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
+  assert.ok(sw.includes("cacheVersion = 'luna-v7-2026-12-15-v3-1'"), 'sw: versione cache non aggiornata');
+  assert.ok(sw.includes('SKIP_WAITING') && sw.includes('clients.claim()'), 'sw: attivazione immediata mancante');
+  assert.ok(sw.includes("cache: 'no-store'"), 'sw: network-first mancante');
+  const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
+  assert.ok(site.includes('registration.update()'), 'site.js: controllo aggiornamenti SW mancante');
+  ['manifest.webmanifest', 'manifest.en.webmanifest'].forEach(name => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, name), 'utf8'));
+    assert.equal(manifest.display, 'standalone');
+    assert.equal(manifest.start_url, './');
+    assert.equal(manifest.scope, './');
+    assert.ok(manifest.icons.some(icon => icon.sizes === '192x192'));
+    assert.ok(manifest.icons.some(icon => icon.sizes === '512x512'));
+  });
+});
+
+// --- V3.1 15/12/2026: dead taps, Drive fallback, floating, PWA ---
+test('v3.1 service worker is v7 network-first with old-cache cleanup', () => {
+  const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
+  assert.ok(sw.includes("cacheVersion = 'luna-v7-2026-12-15-v3-1'"));
+  assert.ok(sw.includes("cache: 'no-store'") && sw.includes('navigationPreload'));
+  assert.ok(sw.includes('caches.delete') && sw.includes('clients.claim()'));
+  const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
+  assert.ok(site.includes('controllerchange') && site.includes('luna-sw-reloaded-v7'));
+  publicPages.forEach(page => {
+    const html = readPage(page);
+    assert.ok(html.includes('style.css?v=3.1.0'), `${page}: css non versionato`);
+    assert.ok(html.includes('site.js?v=3.1.0'), `${page}: site.js non versionato`);
+    assert.ok(html.includes('i18n.js?v=3.1.0'), `${page}: i18n.js non versionato`);
+  });
+});
+
+test('v3.1 init is isolated and navigation stays plain hrefs', () => {
+  const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
+  assert.ok(site.includes('steps.forEach') && site.includes('setupBackLinks'));
+  assert.ok(site.includes('safeT') && site.includes('Promise.resolve(loadGallery'));
+  const css = fs.readFileSync(path.join(rootDir, 'assets/css/style.css'), 'utf8');
+  assert.ok(css.includes('dialog:not([open])') && css.includes('[hidden]'));
+});
+
+test('v3.1 gallery images have per-image fallback, never empty boxes', () => {
+  const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
+  assert.ok(site.includes('placeholderImageUrl') && site.includes('is-unavailable'));
+  assert.ok(site.includes('retriedChain') && site.includes('8000'));
+  assert.ok(!site.includes('container.remove();\n              failedImages'),
+    'drive failure must keep figure/caption');
+  const css = fs.readFileSync(path.join(rootDir, 'assets/css/style.css'), 'utf8');
+  assert.ok(css.includes('image-orientation: from-image'));
+});
+
+test('v3.1 floating is compact on mobile with safe-area', () => {
+  const css = fs.readFileSync(path.join(rootDir, 'assets/css/style.css'), 'utf8');
+  assert.ok(css.includes('.floating-label-short') && css.includes('max-width: 132px'));
+  assert.ok(css.includes('env(safe-area-inset-bottom)'));
+  ['index.html', 'view/opere.html', 'view/explore-ideas.html', 'view/commissioni.html', 'view/dal-vivo.html']
+    .forEach(page => assert.ok(readPage(page).includes('floating-label-short'), page));
+});
+
+test('v3.1 back links, copy feedback, lightbox counter, theme/installa', () => {
+  ['view/commissioni.html', 'view/dal-vivo.html', 'view/installa.html']
+    .forEach(page => assert.ok(readPage(page).includes('data-back'), page));
+  const contatti = readPage('view/contatti.html');
+  assert.equal((contatti.match(/copy-feedback/g) || []).length, 2);
+  ['index.html', 'view/opere.html', 'view/commissioni.html', 'view/dal-vivo.html']
+    .forEach(page => assert.ok(readPage(page).includes('lightbox-counter'), page));
+  const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
+  assert.ok(site.includes('common.photoCounter') && site.includes('scrollBeforeOpen'));
+  assert.ok(site.includes('touchend') && site.includes('copiedEmail'));
+  publicPages.forEach(page => {
+    assert.ok(readPage(page).includes('content="#F7F0E6"'), `${page}: theme crema mancante`);
+    assert.ok(!readPage(page).includes('#AF7C30'), `${page}: theme oro vecchio`);
+  });
+  const installa = readPage('view/installa.html');
+  assert.ok(installa.includes('app-preview') && installa.includes('install.inAppNote'));
+  assert.ok(readPage('view/opere.html').includes('quote-card-end'));
+  ['manifest.webmanifest', 'manifest.en.webmanifest'].forEach(name => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, name), 'utf8'));
+    assert.equal(manifest.background_color, '#F7F0E6');
+    assert.equal(manifest.theme_color, '#883D37');
+    assert.ok(manifest.icons.some(icon => icon.purpose === 'maskable'));
+  });
 });
