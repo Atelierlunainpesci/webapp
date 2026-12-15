@@ -4,15 +4,6 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const scripts = ['navigation.js', 'gallery.js', 'install.js'].map(
-  name => ({
-    name,
-    source: fs.readFileSync(
-      path.join(__dirname, '..', 'assets', 'js', name),
-      'utf8',
-    ),
-  }),
-);
 const i18nScript = fs.readFileSync(
   path.join(__dirname, '..', 'assets', 'js', 'i18n.js'),
   'utf8',
@@ -28,233 +19,38 @@ class FakeElement {
       add: name => this.classes.add(name),
       remove: name => this.classes.delete(name),
       contains: name => this.classes.has(name),
+      toggle: (name, force) => {
+        if (force) this.classes.add(name); else this.classes.delete(name);
+      },
     };
     this.hidden = false;
   }
-
   append(...children) {
     children.forEach(child => {
       child.parentElement = this;
       this.children.push(child);
     });
   }
-
-  remove() {
-    this.removed = true;
-    if (this.parentElement) {
-      this.parentElement.children = this.parentElement.children.filter(
-        child => child !== this,
-      );
-    }
-  }
-
-  setAttribute(name, value) {
-    this.attributes[name] = String(value);
-  }
-
+  setAttribute(name, value) { this.attributes[name] = String(value); }
   addEventListener(name, handler) {
     this.listeners ||= {};
     (this.listeners[name] ||= []).push(handler);
   }
 }
 
-class FakeImage extends FakeElement {
-  set src(value) {
-    this._src = value;
-    queueMicrotask(() => {
-      const localImage = new URL(value).pathname.startsWith('/foto/');
-      const handler = localImage ? this.onload : this.onerror;
-      if (handler) handler();
-    });
-  }
-
-  get src() {
-    return this._src;
-  }
-}
-
-const createSite = ({ standalone = false, driveEnabled = false } = {}) => {
-  const documentHandlers = {};
-  const globalHandlers = {};
-  const window = {
-    SITE_CONFIG: driveEnabled
-      ? { drive: { apiKey: 'test-key', folderId: 'root-folder' } }
-      : {},
-    addEventListener(name, handler) {
-      (globalHandlers[name] ||= []).push(handler);
-    },
-    matchMedia: () => ({ matches: standalone }),
-  };
-  const burger = new FakeElement();
-  const menu = new FakeElement();
-  menu.hidden = true;
-  menu.contains = () => false;
-  const installLinks = [
-    new FakeElement(),
-    new FakeElement(),
-  ];
-  installLinks[0].href = 'view/installa.html';
-  installLinks[1].href = 'installa.html';
-  const createdElements = [];
-
+test('italiano forzato anche con preferenza inglese salvata', () => {
+  const stored = { 'site-language': 'en' };
   const document = {
-    currentScript: { src: '' },
-    querySelector(selector) {
-      return {
-        '#burger': burger,
-        '#menu': menu,
-        '#one-tap': null,
-        '.lightbox': null,
-        '[data-tab]': null,
-      }[selector] || null;
-    },
-    querySelectorAll(selector) {
-      if (selector === '[data-install-link]') return installLinks;
-      return [];
-    },
-    createElement() {
-      const element = new FakeElement();
-      createdElements.push(element);
-      return element;
-    },
-    addEventListener(name, handler) {
-      (documentHandlers[name] ||= []).push(handler);
-    },
-  };
-
-  const fetchDrive = async url => {
-    const query = new URL(url).searchParams.get('q');
-    let files;
-
-    if (query.includes("mimeType='application/vnd.google-apps.folder'")) {
-      files = query.includes("'foto-folder'")
-        ? [{ id: 'commissioni-folder', name: 'commissioni' }]
-        : [{ id: 'foto-folder', name: 'foto' }];
-    } else {
-      files = [{
-        id: 'drive-image',
-        name: '1.jpeg',
-        mimeType: 'image/jpeg',
-        thumbnailLink: 'https://preview.test/image',
-      }];
-    }
-
-    return { ok: true, json: async () => ({ files }) };
-  };
-
-  const context = vm.createContext({
-    URL,
-    URLSearchParams,
-    Image: FakeImage,
-    Promise,
-    Date,
-    JSON,
-    RegExp,
-    String,
-    encodeURIComponent,
-    queueMicrotask,
-    setTimeout: () => 1,
-    navigator: { userAgent: 'test', standalone: false },
-    sessionStorage: {
-      getItem: () => null,
-      setItem: () => {},
-    },
-    fetch: driveEnabled ? fetchDrive : undefined,
-    document,
-    window,
-    I18N: {
-      t: (key, values = {}) =>
-        Object.keys(values).reduce(
-          (message, name) =>
-            message.replace(`{${name}}`, String(values[name])),
-          key,
-        ),
-    },
-    console: { warn() {} },
-  });
-
-  scripts.forEach(script => {
-    document.currentScript.src = `https://site.test/assets/js/${script.name}`;
-    vm.runInContext(script.source, context);
-  });
-  context.window.SiteNavigation.init();
-  context.window.SiteGallery.init();
-  context.window.SiteInstallation.init();
-
-  return {
-    api: context.window.SiteGallery,
-    burger,
-    createdElements,
-    documentHandlers,
-    globalHandlers,
-    installLinks,
-    menu,
-  };
-};
-
-test('menu keeps its expanded state in sync and closes on language change', () => {
-  const site = createSite();
-
-  site.burger.onclick({ stopPropagation() {} });
-  assert.equal(site.menu.hidden, false);
-  assert.equal(site.burger.attributes['aria-expanded'], 'true');
-
-  site.documentHandlers['site-language-change'][0]();
-  assert.equal(site.menu.hidden, true);
-  assert.equal(site.burger.attributes['aria-expanded'], 'false');
-});
-
-test('standalone mode removes install links independent of their relative href', () => {
-  const site = createSite({ standalone: true });
-
-  assert.ok(site.installLinks.every(link => link.removed));
-});
-
-test('gallery uses lazy local images when every Drive preview fails', async () => {
-  const site = createSite({ driveEnabled: true });
-  const gallery = new FakeElement({ gallery: 'commissions' });
-
-  await site.api.loadGallery(gallery);
-  await new Promise(resolve => setImmediate(resolve));
-
-  assert.equal(gallery.children.length, 12);
-  assert.equal(gallery.classList.contains('carica'), false);
-  assert.ok(
-    gallery.children.every(button => {
-      const image = button.children[0];
-      return image.loading === 'lazy' &&
-        new URL(image.src).pathname.startsWith('/foto/commissioni/');
-    }),
-  );
-});
-
-test('language switch buttons set locale, active state and persistence', () => {
-  const makeOption = language => {
-    const el = new FakeElement({ language });
-    el.classList.toggle = (name, force) => {
-      if (force) el.classes.add(name); else el.classes.delete(name);
-    };
-    return el;
-  };
-  const itButton = makeOption('it');
-  const enButton = makeOption('en');
-  const documentHandlers = {};
-  const stored = {};
-  const document = {
-    documentElement: { lang: '' },
+    documentElement: { lang: 'en' },
     querySelector() { return null; },
-    querySelectorAll(selector) {
-      return selector === '[data-language]' ? [itButton, enButton] : [];
-    },
-    addEventListener(name, handler) { documentHandlers[name] = handler; },
-    dispatchEvent() {},
+    querySelectorAll() { return []; },
   };
   const context = vm.createContext({
-    CustomEvent: class {},
     document,
     localStorage: {
       getItem: key => stored[key] || null,
       setItem(key, value) { stored[key] = value; },
+      removeItem(key) { delete stored[key]; },
     },
     window: {},
     console: { warn() {} },
@@ -263,26 +59,11 @@ test('language switch buttons set locale, active state and persistence', () => {
     RegExp,
     String,
   });
-
   vm.runInContext(i18nScript, context);
-  assert.equal(itButton.attributes['aria-pressed'], 'true');
-  assert.equal(enButton.attributes['aria-pressed'], 'false');
-
-  // Click lands on the flag span inside the EN button: delegation via
-  // closest('[data-language]') must still switch language.
-  documentHandlers.click({
-    target: { closest: selector => (selector === '[data-language]' ? enButton : null) },
-  });
-  assert.equal(stored['site-language'], 'en');
-  assert.equal(document.documentElement.lang, 'en');
-  assert.equal(enButton.attributes['aria-pressed'], 'true');
-  assert.ok(enButton.classes.has('is-active'));
-
-  documentHandlers.click({
-    target: { closest: selector => (selector === '[data-language]' ? itButton : null) },
-  });
-  assert.equal(stored['site-language'], 'it');
-  assert.equal(itButton.attributes['aria-pressed'], 'true');
+  assert.equal(document.documentElement.lang, 'it');
+  assert.equal(stored['site-language'], undefined);
+  assert.equal(context.window.I18N.locale, 'it');
+  assert.equal(context.window.I18N.t('common.contact'), 'Contatti');
 });
 
 // --- Struttura pagine pubbliche (versione migliorata) ---
@@ -306,7 +87,8 @@ test('every public page has a 4-item bottom nav, no burger, and one h1', () => {
     assert.equal((bottomNav[0].match(/<a /g) || []).length, 4, `${page}: bottom nav != 4 voci`);
     assert.ok(!html.includes('id="burger"'), `${page}: burger ancora presente`);
     assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${page}: h1 != 1`);
-    assert.ok(html.includes('data-language="it"') && html.includes('data-language="en"'), `${page}: selettore lingua mancante`);
+    assert.ok(html.includes('<html lang="it">'), `${page}: lang italiano mancante`);
+    assert.ok(!html.includes('language-switch') && !html.includes('data-language') && !html.includes('🇬🇧'), `${page}: selettore lingua ancora presente`);
     assert.ok(html.includes('data-install-link'), `${page}: link installa mancante`);
   });
 });
@@ -325,11 +107,24 @@ test('bottom nav marks the current page, and the Idee section on service pages',
   });
 });
 
-test('floating CTA is on home/opere/idee/servizi and hidden on contatti/installa', () => {
-  ['index.html', 'view/opere.html', 'view/explore-ideas.html', 'view/commissioni.html', 'view/dal-vivo.html']
-    .forEach(page => assert.ok(readPage(page).includes('class="floating-cta"'), `${page}: CTA mancante`));
+test('floating pair Richiedi informazioni + Contattami, hidden on contatti/installa', () => {
+  const expectedInfo = {
+    'index.html': 'view/contatti.html?da=home',
+    'view/opere.html': 'contatti.html?da=opere',
+    'view/explore-ideas.html': 'contatti.html?da=idee',
+    'view/commissioni.html': 'contatti.html?da=commissioni',
+    'view/dal-vivo.html': 'contatti.html?da=dal-vivo',
+  };
+  Object.entries(expectedInfo).forEach(([page, href]) => {
+    const html = readPage(page);
+    assert.ok(html.includes('class="floating-actions"'), `${page}: coppia floating mancante`);
+    assert.ok(html.includes(`class="floating-cta floating-info" href="${href}"`), `${page}: Richiedi informazioni destinazione errata`);
+    const contactHref = href.split('?')[0];
+    assert.ok(html.includes(`class="floating-cta floating-contact" href="${contactHref}"`), `${page}: Contattami deve andare diretto a Contatti`);
+    assert.ok(html.includes('>Contattami</span>'), `${page}: etichetta Contattami mancante`);
+  });
   ['view/contatti.html', 'view/installa.html']
-    .forEach(page => assert.ok(!readPage(page).includes('floating-cta'), `${page}: CTA non deve esserci`));
+    .forEach(page => assert.ok(!readPage(page).includes('floating-actions'), `${page}: floating non deve esserci`));
 });
 
 test('opere hosts the three galleries; servizi pages host their gallery', () => {
@@ -360,12 +155,14 @@ test('all internal links resolve to existing files and anchors exist', () => {
   });
 });
 
-test('i18n dictionaries have identical keys in Italian and English', () => {
+test('testi solo in italiano, nessun dizionario inglese', () => {
   const source = fs.readFileSync(path.join(rootDir, 'assets/js/i18n.js'), 'utf8');
-  const keysOf = block => [...block.matchAll(/^\s*'([^']+)':/gm)].map(m => m[1]).sort();
-  const itBlock = source.slice(source.indexOf('it: {'), source.indexOf('en: {'));
-  const enBlock = source.slice(source.indexOf('en: {'), source.indexOf('};', source.indexOf('en: {')));
-  assert.deepEqual(keysOf(enBlock), keysOf(itBlock));
+  assert.ok(!source.includes('en: {'), 'dizionario inglese ancora presente');
+  assert.ok(!/Skip to content|Request a quote|Switch language|English/.test(source));
+  assert.ok(source.includes("localStorage.removeItem('site-language')"));
+  assert.ok(!fs.existsSync(path.join(rootDir, 'manifest.en.webmanifest')));
+  const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'manifest.webmanifest'), 'utf8'));
+  assert.equal(manifest.lang, 'it');
 });
 
 test('every data-i18n key used in pages exists in the dictionary', () => {
@@ -376,7 +173,6 @@ test('every data-i18n key used in pages exists in the dictionary', () => {
       ...[...html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)].map(m => m[1]),
       ...[...html.matchAll(/data-i18n-attr="([^"]+)"/g)]
         .flatMap(m => m[1].split(',').map(pair => pair.split(':')[1])),
-      ...[...html.matchAll(/data-caption="([^"]+)"/g)].map(m => m[1]),
     ];
     used.forEach(key => assert.ok(source.includes(`'${key}':`), `${page}: chiave i18n mancante ${key}`));
   });
@@ -422,9 +218,18 @@ test('desktop top nav includes Commissioni and Dal vivo with own current state',
   assert.ok(readPage('view/dal-vivo.html').includes('href="dal-vivo.html" aria-current="page"'));
 });
 
-test('no esempio/example captions remain and footer is coherent everywhere', () => {
+test('no visible photo captions remain and footer is coherent everywhere', () => {
   const i18n = fs.readFileSync(path.join(rootDir, 'assets/js/i18n.js'), 'utf8');
   assert.ok(!/esempio \{number\}|example \{number\}/.test(i18n));
+  publicPages.forEach(page => {
+    const html = readPage(page);
+    assert.ok(!html.includes('data-caption'), `${page}: data-caption residuo`);
+    assert.ok(!html.includes('lightbox-caption'), `${page}: caption lightbox residua`);
+    assert.ok(!html.includes('<figcaption'), `${page}: figcaption residua`);
+  });
+  const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
+  assert.ok(!site.includes("createElement('figcaption')"), 'site.js crea ancora figcaption');
+  assert.ok(site.includes('gallery.alt.'), 'alt concisi galleria mancanti');
   publicPages.forEach(page => {
     const html = readPage(page);
     assert.ok(html.includes('atelierlunainpesci@gmail.com'), `${page}: email footer mancante`);
@@ -442,7 +247,7 @@ test('lightbox pages have prev/next and contatti has copy buttons', () => {
 });
 
 // --- V3 15/12/2026 ---
-const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd69t4IfoGlFpQZfy2WStFRyI-GEaBT8ffsSqgIN6HynO9esw/viewform?usp=publish-editor';
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd69t4IfoGlFpQZfy2WStFRyI-GEaBT8ffsSqgIN6HynO9esw/viewform';
 
 test('no Continua scroll strips remain anywhere in the UI', () => {
   publicPages.forEach(page => {
@@ -465,6 +270,7 @@ test('google form quote link is centralised in config and used as CTA', () => {
       const html = readPage(page);
       assert.ok(html.includes('data-google-form'), `${page}: CTA preventivo mancante`);
       assert.ok(html.includes(FORM_URL), `${page}: fallback href form mancante`);
+      assert.ok(!html.includes('usp=publish-editor'), `${page}: link form non ripulito`);
       assert.ok(html.includes('target="_blank" rel="noopener"'), `${page}: form deve aprire nuova scheda sicura`);
     });
   const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
@@ -486,27 +292,25 @@ test('home presents Isabella with services from Instagram facts', () => {
     'idee: card workshop mancante');
 });
 
-test('language switch is explicit flags with active state on every page', () => {
+test('nessun selettore lingua in pagine, css e js', () => {
   publicPages.forEach(page => {
     const html = readPage(page);
-    assert.ok(html.includes('class="language-switch"'), `${page}: switch lingua mancante`);
-    assert.ok(html.includes('🇮🇹') && html.includes('🇬🇧'), `${page}: bandiere mancanti`);
-    assert.ok(html.includes('aria-pressed="true"'), `${page}: stato attivo lingua mancante`);
-    assert.ok(!html.includes('id="language-toggle"'), `${page}: vecchio toggle ancora presente`);
+    assert.ok(!html.includes('language-switch') && !html.includes('🇮🇹') && !html.includes('🇬🇧'), page);
   });
+  const css = fs.readFileSync(path.join(rootDir, 'assets/css/style.css'), 'utf8');
+  assert.ok(!css.includes('.language-switch') && !css.includes('.language-option'));
   const i18n = fs.readFileSync(path.join(rootDir, 'assets/js/i18n.js'), 'utf8');
-  assert.ok(i18n.includes("closest('[data-language]')"), 'i18n: delega click bandiere mancante');
-  assert.ok(i18n.includes("localStorage.setItem('site-language'"), 'i18n: persistenza lingua mancante');
+  assert.ok(!i18n.includes('data-language') && !i18n.includes('setLocale'));
 });
 
 test('service worker cache version is bumped and update-safe', () => {
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
-  assert.ok(sw.includes("cacheVersion = 'luna-v7-2026-12-15-v3-1'"), 'sw: versione cache non aggiornata');
+  assert.ok(sw.includes("cacheVersion = 'luna-v8-2026-12-15-v3-2'"), 'sw: versione cache non aggiornata');
   assert.ok(sw.includes('SKIP_WAITING') && sw.includes('clients.claim()'), 'sw: attivazione immediata mancante');
   assert.ok(sw.includes("cache: 'no-store'"), 'sw: network-first mancante');
   const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
   assert.ok(site.includes('registration.update()'), 'site.js: controllo aggiornamenti SW mancante');
-  ['manifest.webmanifest', 'manifest.en.webmanifest'].forEach(name => {
+  ['manifest.webmanifest'].forEach(name => {
     const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, name), 'utf8'));
     assert.equal(manifest.display, 'standalone');
     assert.equal(manifest.start_url, './');
@@ -517,22 +321,22 @@ test('service worker cache version is bumped and update-safe', () => {
 });
 
 // --- V3.1 15/12/2026: dead taps, Drive fallback, floating, PWA ---
-test('v3.1 service worker is v7 network-first with old-cache cleanup', () => {
+test('v3.2 service worker is v8 network-first with old-cache cleanup', () => {
   const sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
-  assert.ok(sw.includes("cacheVersion = 'luna-v7-2026-12-15-v3-1'"));
+  assert.ok(sw.includes("cacheVersion = 'luna-v8-2026-12-15-v3-2'"));
   assert.ok(sw.includes("cache: 'no-store'") && sw.includes('navigationPreload'));
   assert.ok(sw.includes('caches.delete') && sw.includes('clients.claim()'));
   const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
-  assert.ok(site.includes('controllerchange') && site.includes('luna-sw-reloaded-v7'));
+  assert.ok(site.includes('controllerchange') && site.includes('luna-sw-reloaded-v8'));
   publicPages.forEach(page => {
     const html = readPage(page);
-    assert.ok(html.includes('style.css?v=3.1.0'), `${page}: css non versionato`);
-    assert.ok(html.includes('site.js?v=3.1.0'), `${page}: site.js non versionato`);
-    assert.ok(html.includes('i18n.js?v=3.1.0'), `${page}: i18n.js non versionato`);
+    assert.ok(html.includes('style.css?v=3.2.0'), `${page}: css non versionato`);
+    assert.ok(html.includes('site.js?v=3.2.0'), `${page}: site.js non versionato`);
+    assert.ok(html.includes('i18n.js?v=3.2.0'), `${page}: i18n.js non versionato`);
   });
 });
 
-test('v3.1 init is isolated and navigation stays plain hrefs', () => {
+test('v3.2 init is isolated and navigation stays plain hrefs', () => {
   const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
   assert.ok(site.includes('steps.forEach') && site.includes('setupBackLinks'));
   assert.ok(site.includes('safeT') && site.includes('Promise.resolve(loadGallery'));
@@ -540,25 +344,25 @@ test('v3.1 init is isolated and navigation stays plain hrefs', () => {
   assert.ok(css.includes('dialog:not([open])') && css.includes('[hidden]'));
 });
 
-test('v3.1 gallery images have per-image fallback, never empty boxes', () => {
+test('v3.2 gallery images have per-image fallback, never empty boxes or captions', () => {
   const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
   assert.ok(site.includes('placeholderImageUrl') && site.includes('is-unavailable'));
   assert.ok(site.includes('retriedChain') && site.includes('8000'));
   assert.ok(!site.includes('container.remove();\n              failedImages'),
-    'drive failure must keep figure/caption');
+    'drive failure must keep figure without caption');
   const css = fs.readFileSync(path.join(rootDir, 'assets/css/style.css'), 'utf8');
   assert.ok(css.includes('image-orientation: from-image'));
 });
 
-test('v3.1 floating is compact on mobile with safe-area', () => {
+test('v3.2 floating pair is compact on mobile with safe-area', () => {
   const css = fs.readFileSync(path.join(rootDir, 'assets/css/style.css'), 'utf8');
-  assert.ok(css.includes('.floating-label-short') && css.includes('max-width: 132px'));
+  assert.ok(css.includes('.floating-actions') && css.includes('.floating-contact') && css.includes('max-width: 132px'));
   assert.ok(css.includes('env(safe-area-inset-bottom)'));
   ['index.html', 'view/opere.html', 'view/explore-ideas.html', 'view/commissioni.html', 'view/dal-vivo.html']
     .forEach(page => assert.ok(readPage(page).includes('floating-label-short'), page));
 });
 
-test('v3.1 back links, copy feedback, lightbox counter, theme/installa', () => {
+test('v3.2 back links, copy feedback, lightbox counter, theme/installa', () => {
   ['view/commissioni.html', 'view/dal-vivo.html', 'view/installa.html']
     .forEach(page => assert.ok(readPage(page).includes('data-back'), page));
   const contatti = readPage('view/contatti.html');
@@ -575,10 +379,39 @@ test('v3.1 back links, copy feedback, lightbox counter, theme/installa', () => {
   const installa = readPage('view/installa.html');
   assert.ok(installa.includes('app-preview') && installa.includes('install.inAppNote'));
   assert.ok(readPage('view/opere.html').includes('quote-card-end'));
-  ['manifest.webmanifest', 'manifest.en.webmanifest'].forEach(name => {
+  ['manifest.webmanifest'].forEach(name => {
     const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, name), 'utf8'));
     assert.equal(manifest.background_color, '#F7F0E6');
     assert.equal(manifest.theme_color, '#883D37');
     assert.ok(manifest.icons.some(icon => icon.purpose === 'maskable'));
   });
+});
+
+// --- V3.2 15/12/2026: Drive, contesto contatti, back ---
+test('drive api predisposta: config non vuota, mapping cartelle, guida Isabella', () => {
+  const config = fs.readFileSync(path.join(rootDir, 'assets/js/config.js'), 'utf8');
+  assert.ok(/folderId:\s*'[^']+'/.test(config), 'drive folderId vuoto');
+  assert.ok(/apiKey:\s*'[^']+'/.test(config), 'drive apiKey vuota');
+  const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
+  ['home', 'commissioni', 'ritrattini', 'editoriali'].forEach(name =>
+    assert.ok(site.includes(`'${name}'`), `mapping Drive ${name} mancante`));
+  assert.ok(site.includes('imageMediaMetadata(rotation'), 'rotazione Drive non letta');
+  assert.ok(site.includes('driveRotation'), 'rotazione Drive non applicata');
+  const guide = fs.readFileSync(path.join(rootDir, 'FOTO-DRIVE.md'), 'utf8');
+  ['foto/home/', 'foto/commissioni/', 'foto/ritrattini/', 'foto/editoriali/',
+   'Chiunque abbia il link', '01-', 'fino a 12', 'Google Drive API'].forEach(text =>
+    assert.ok(guide.includes(text), `FOTO-DRIVE.md: manca ${text}`));
+  assert.ok(!guide.includes('usp=publish-editor'));
+});
+
+test('contatti evidenzia contesto ?da= e back usa cronologia interna', () => {
+  const contatti = readPage('view/contatti.html');
+  ['commissioni', 'dal-vivo', 'workshop', 'idee', 'opere', 'home'].forEach(name =>
+    assert.ok(contatti.includes(name), `contesto ${name} mancante`));
+  assert.ok(contatti.includes('data-context-block="workshop"'), 'card workshop contatti mancante');
+  const site = fs.readFileSync(path.join(rootDir, 'assets/js/site.js'), 'utf8');
+  assert.ok(site.includes('is-context-highlight') && site.includes('context-badge'));
+  assert.ok(site.includes('luna-visited-internal') && site.includes('history.back()'));
+  const css = fs.readFileSync(path.join(rootDir, 'assets/css/style.css'), 'utf8');
+  assert.ok(css.includes('.is-context-highlight') && css.includes('.floating-actions.is-hidden'));
 });

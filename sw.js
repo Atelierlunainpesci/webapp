@@ -1,10 +1,10 @@
-// V3.1 update-safe service worker.
+// V3.2 service worker con aggiornamento sicuro.
 // Bump cacheVersion on every published change. Strategy: network-first
 // for navigations and first-party assets (HTML/JS/CSS/manifest), so a
 // publish cannot leave an installed PWA with mixed old HTML + new JS
 // (the likely cause of dead taps after the V3 publish). Cache is only
 // an offline fallback; old caches are deleted on activate.
-const cacheVersion = 'luna-v7-2026-12-15-v3-1';
+const cacheVersion = 'luna-v8-2026-12-15-v3-2';
 
 self.addEventListener('install', () => self.skipWaiting());
 

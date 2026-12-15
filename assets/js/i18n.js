@@ -1,15 +1,17 @@
+// Testi del sito: esclusivamente in italiano (V3.2).
+// Nessun selettore lingua: un'eventuale preferenza inglese salvata da
+// versioni precedenti viene rimossa e ignorata.
 const translations = {
-  it: {
+
     'common.skip': 'Vai al contenuto',
     'common.brandName': 'Atelier Luna in Pesci',
     'common.appTitle': 'Luna in Pesci',
     'common.brandHome': 'Atelier Luna in Pesci, home',
     'common.menuButton': 'Menu',
     'common.mainMenu': 'Menu principale',
-    'common.home': 'Home',
+    'common.home': 'Inizio',
     'common.services': 'Esplora idee',
     'common.contact': 'Contatti',
-    'common.switchLanguage': 'Passa all’inglese',
     'common.photoPreview': 'Anteprima immagine',
     'common.close': 'Chiudi',
     'common.instagram': 'Instagram',
@@ -72,13 +74,9 @@ const translations = {
     'portfolio.portraitsDescription': 'Alcuni ritrattini realizzati durante eventi.',
     'portfolio.illustrationsHeading': 'Illustrazioni',
     'portfolio.illustrationsDescription': 'Una selezione di illustrazioni.',
-    'portfolio.commissionCaption': 'Opera in atelier',
-    'portfolio.portraitCaption': 'Ritratto dal vivo',
-    'portfolio.illustrationCaption': 'Illustrazione',
     'services.portraits.heading': 'Dal vivo',
     'services.portraits.subtitle': 'Live sketching per il tuo evento',
     'services.portraits.description': 'Live-sketching per matrimoni ed eventi: realizzo dal vivo ritratti personalizzati per gli ospiti, che potranno portare a casa un ricordo unico della giornata.',
-    'gallery.work': 'Opera',
     'errors.driveRequestFailed': 'Richiesta a Drive non riuscita ({status}): {message}',
     'common.works': 'Opere',
     'common.ideas': 'Idee',
@@ -138,7 +136,6 @@ const translations = {
     'commissions.heading': 'Commissioni',
     'commissions.subtitle': 'Opere in atelier, create su misura',
     'ideas.startHeading': 'Non sai da dove iniziare?',
-    'common.language': 'Lingua / Language',
     'common.workshops': 'Workshop',
     'common.requestQuote': 'Richiedi un preventivo',
     'quote.intro': 'Raccontami la tua idea nel modulo guidato: mi aiuta a risponderti con una proposta su misura.',
@@ -160,188 +157,35 @@ const translations = {
     'gallery.unavailable': 'Immagine non disponibile al momento',
     'install.previewLabel': 'Anteprima icona e nome app',
     'install.inAppNote': 'Se hai aperto il link da Instagram o WhatsApp e il menu Condividi è diverso, apri prima questa pagina in Safari (iPhone) o Chrome (Android), poi segui i passi.',
-  },
-  en: {
-    'common.skip': 'Skip to content',
-    'common.brandName': 'Atelier Luna in Pesci',
-    'common.appTitle': 'Luna in Pesci',
-    'common.brandHome': 'Atelier Luna in Pesci, home',
-    'common.menuButton': 'Menu',
-    'common.mainMenu': 'Main menu',
-    'common.home': 'Home',
-    'common.services': 'Explore ideas',
-    'common.switchLanguage': 'Switch language to Italian',
-    'common.photoPreview': 'Image preview',
-    'common.close': 'Close',
-    'common.contact': 'Contact',
-    'common.instagram': 'Instagram',
-    'common.whatsapp': 'WhatsApp',
-    'common.iphone': 'iPhone',
-    'common.android': 'Android',
-    'common.install': 'Install the app',
-    'common.footer': '© 2026 Atelier Luna in Pesci',
-    'common.gallery': 'Gallery',
-    'page.home.title': 'Atelier Luna in Pesci · Isabella, illustrator in Rome',
-    'page.home.description': 'Isabella, Atelier Luna in Pesci in Rome: watercolour commissions, live sketching for weddings and events, small portraits and workshops.',
-    'page.services.title': 'Explore ideas · Atelier Luna in Pesci',
-    'page.services.description': 'Custom artwork and live portraits by Atelier Luna in Pesci.',
-    'page.contact.title': 'Contact · Atelier Luna in Pesci',
-    'page.contact.description': 'Contact me on Instagram, WhatsApp or by email: atelierlunainpesci@gmail.com.',
-    'page.install.title': 'Install the app · Atelier Luna in Pesci',
-    'page.install.description': 'How to add Atelier Luna in Pesci to your phone home screen (iPhone and Android) and open it like an app.',
-    'schema.description': 'Isabella, illustrator in Rome: watercolour commissions, live sketching for weddings and events, small portraits and workshops.',
-    'home.heading': "Hello, I'm Isabella",
-    'home.photoAlt': 'The artist painting a cat among sunflowers, seen from above',
-    'home.subtitle': 'Illustrator in Rome, working in watercolour and live sketching',
-    'home.paragraph1': 'I am Isabella, the artist behind Atelier Luna in Pesci. The name reflects how I feel things: deeply sensitive, easily moved and with a strong need to create.',
-    'home.paragraph2': 'For a long time I kept my artistic side tucked away. Then I discovered watercolour and fell in love with it: it has been my main language ever since, delicate and full of light.',
-    'home.paragraph3': 'I paint people and the bonds between them, bring colour and warmth back to vintage photographs, and I cannot resist cats, who often appear in my work.',
-    'home.paragraph4': 'If you have a photo close to your heart — a face, a moment, someone you love — I can turn it into a piece to keep. I work on commissions, live at weddings and events, and in workshops for anyone who would like to try painting.',
-    'home.servicesLabel': 'Services',
-    'home.tagLive': 'Live sketching for weddings and events',
-    'home.tagPortraits': 'Portraits to take away',
-    'home.servicesCta': 'Explore ideas',
-    'home.contactCta': 'Contact me',
-    'services.heading': 'Explore ideas',
-    'services.intro': 'Three ways to bring a little art into your life: a custom piece, a live keepsake or a workshop to paint together.',
-    'services.commissions.description': 'Artwork made just for you: portraits, illustrations and paintings to give as gifts or keep.',
-    'services.commissions.heading': 'In the studio',
-    'services.commissions.intro': 'Every commission begins with a conversation and a photo close to your heart: a portrait, a bond to treasure or a vintage photograph to bring back to colour. I work mainly in watercolour on cotton paper; we will agree on the timeline and delivery together.',
-    'contact.heading': 'Get in touch',
-    'contact.intro': 'Choose your preferred way to get in touch. I will reply as soon as I can.',
-    'contact.instagramCta': 'Visit Atelier Luna in Pesci on Instagram',
-    'contact.instagramPhotoAlt': 'Atelier Luna in Pesci working on a painting',
-    'contact.emailCta': 'Send me an email',
-    'contact.whatsappMessage': 'Hello! I am contacting you from the website.',
-    'contact.emailSubject': 'Website enquiry',
-    'install.heading': 'Install the app',
-    'install.intro': 'Add Atelier Luna in Pesci to your home screen: it opens full-screen, just like an app.',
-    'install.iphone.step1': 'Open the website in <b>Safari</b>. If you are in Instagram or WhatsApp, first choose “Open in Safari”.',
-    'install.iphone.step2': 'Tap <b>Share</b> in the bottom bar (if you cannot see it, tap ⋯).',
-    'install.iphone.step3': 'Scroll and tap <b>“Add to Home Screen”</b>.',
-    'install.iphone.step4': 'Tap <b>Add</b> in the top-right corner. You can now open the atelier from its icon.',
-    'install.android.step1': 'Open the website in <b>Chrome</b>.',
-    'install.android.step2': 'Tap the <b>⋮</b> menu in the top-right corner.',
-    'install.android.step3': 'Tap <b>“Install app”</b> or <b>“Add to Home screen”</b>.',
-    'install.android.step4': 'Confirm. You can now open the atelier from its icon.',
-    'install.oneTap': 'Install in one tap',
-    'install.note': 'You do not need this on a computer: open the website on your phone to add it to your home screen.',
-    'portfolio.heading': 'My work',
-    'portfolio.intro': 'A selection of work and live moments, from portraits and illustrations to events.',
-    'portfolio.commissionsHeading': 'In the studio',
-    'portfolio.commissionsDescription': 'Custom-made portraits and illustrations.',
-    'portfolio.portraitsHeading': 'Live',
-    'portfolio.portraitsDescription': 'A few portraits drawn during events.',
-    'portfolio.illustrationsHeading': 'Illustrations',
-    'portfolio.illustrationsDescription': 'A selection of illustrations.',
-    'portfolio.commissionCaption': 'Studio piece',
-    'portfolio.portraitCaption': 'Live portrait',
-    'portfolio.illustrationCaption': 'Illustration',
-    'services.portraits.heading': 'Live',
-    'services.portraits.subtitle': 'Live sketching for your event',
-    'services.portraits.description': 'Live sketching for weddings and events: I draw custom portraits of your guests live, giving them a unique keepsake to take home.',
-    'gallery.work': 'Artwork',
-    'errors.driveRequestFailed': 'Drive request failed ({status}): {message}',
-    'common.works': 'Work',
-    'common.ideas': 'Ideas',
-    'common.bottomNav': 'Main navigation',
-    'common.requestInfo': 'Request information',
-    'common.discover': 'Find out more',
-    'common.seeWorks': 'See all my work',
-    'common.enlarge': 'Enlarge: {caption}',
-    'common.enlargePhoto': 'Enlarge the photo',
-    'page.works.title': 'My work · Atelier Luna in Pesci',
-    'page.works.description': 'Work by Atelier Luna in Pesci: studio pieces, live portraits and illustrations.',
-    'page.commissions.title': 'Commissions · Atelier Luna in Pesci',
-    'page.commissions.description': 'Studio commissions: custom portraits, illustrations and paintings to give as gifts or keep.',
-    'page.live.title': 'Live · Atelier Luna in Pesci',
-    'page.live.description': 'Live sketching for events and weddings: custom live portraits for your guests.',
-    'home.servicesHeading': 'How I can help',
-    'services.commissions.linkLabel': 'Discover studio commissions',
-    'services.portraits.linkLabel': 'Discover live portraits for events',
-    'works.commissionsLink': 'Discover commissions',
-    'works.liveLink': 'Live portraits for your event',
-    'commissions.processHeading': 'How it works',
-    'commissions.step1.title': 'Tell me your idea',
-    'commissions.step1.text': 'Who the piece is for, what you would like to express and how you picture the style.',
-    'commissions.step2.title': 'I suggest a sketch',
-    'commissions.step2.text': 'A sketch so we can picture the piece together before I create it.',
-    'commissions.step3.title': 'I create the piece',
-    'commissions.step3.text': 'Then I move on to creating your custom artwork.',
-    'commissions.step4.title': 'Timeline and delivery',
-    'commissions.step4.text': 'We will agree on the timeline and delivery together.',
-    'live.note': 'With my portraits to take away, I paint in a few minutes from a photo taken on the spot or sent by your guests. Tell me about your day and we will think together about the keepsake for everyone taking part.',
-    'contact.whatsappHint': 'Message me on WhatsApp',
-    'contact.guideHeading': 'What to write',
-    'contact.guideIntro': 'A couple of lines are enough to get started: here is what helps me reply well.',
-    'contact.commissionTitle': 'For a studio commission',
-    'contact.commissionItem1': 'Who the piece is for and on what occasion',
-    'contact.commissionItem2': 'What you would like to express and how you picture the style',
-    'contact.commissionItem3': 'Whether you have a delivery date in mind',
-    'contact.eventTitle': 'For a live event',
-    'contact.eventItem1': 'What kind of event it is and when it takes place',
-    'contact.eventItem2': 'Where it takes place',
-    'contact.eventItem3': 'Roughly how many guests there will be',
-    'contact.whatsappCommission': 'Hello! I would like information about a studio commission.',
-    'contact.emailSubjectCommission': 'Enquiry about a studio commission',
-    'contact.whatsappEvent': 'Hello! I would like information about live portraits at my event.',
-    'contact.emailSubjectEvent': 'Enquiry about a live event',
-    'contact.contextCommission': 'You are asking about a studio commission: the messages below are ready to send, just add a couple of lines about your idea.',
-    'contact.contextEvent': 'You are asking about a live event: the messages below are ready to send, just add a couple of lines about your day.',
-    'common.commissions': 'Commissions',
-    'common.live': 'Live',
-    'common.previousImage': 'Previous image',
-    'common.nextImage': 'Next image',
-    'common.copyEmail': 'Copy email',
-    'common.copyInstagram': 'Copy @atelierlunainpesci',
-    'common.copied': 'Copied!',
-    'common.copyFailed': 'Copy failed: select the text and copy it manually.',
-    'common.imageAlt': '{caption} — image {number}',
-    'commissions.heading': 'Commissions',
-    'commissions.subtitle': 'Studio pieces, made to order',
-    'ideas.startHeading': 'Not sure where to start?',
-    'common.language': 'Language / Lingua',
-    'common.workshops': 'Workshops',
-    'common.requestQuote': 'Request a quote',
-    'quote.intro': 'Tell me about your idea in the guided form: it helps me reply with a tailored proposal.',
-    'quote.cta': 'Open the quote form',
-    'quote.alternative': 'Prefer to talk first? Message me on WhatsApp, by email or on Instagram below.',
-    'services.workshops.subtitle': 'Watercolour for beginners, including en plein air',
-    'services.workshops.description': 'Sessions to explore watercolour at a gentle pace, including outdoors, plus special workshops such as painting with coffee.',
-    'services.workshops.linkLabel': 'Ask about workshops',
-    'contact.whatsappWorkshop': 'Hello! I would like information about your watercolour workshops.',
-    'contact.emailSubjectWorkshop': 'Workshop enquiry',
-    'contact.contextWorkshop': 'You are asking about workshops: the messages below are ready to send, just add a couple of lines about what you would like to try.',
-    'contact.support': 'Would you like to support my work in a simple way?',
-    'errors.driveFolderNotFound': 'Drive folder "{name}" not found',
-    'common.back': 'Back',
-    'common.requestInfoShort': 'Info',
-    'common.photoCounter': '{current} of {total}',
-    'common.copiedEmail': 'Email copied!',
-    'common.copiedInstagram': 'Handle copied!',
-    'gallery.unavailable': 'Image unavailable right now',
-    'install.previewLabel': 'App icon and name preview',
-    'install.inAppNote': 'If you opened the link from Instagram or WhatsApp and the Share menu looks different, first open this page in Safari (iPhone) or Chrome (Android), then follow the steps.',
-  }
+    'common.contactMe': 'Contattami',
+    'gallery.alt.commissions': 'Opera in atelier',
+    'gallery.alt.portraits': 'Ritratto dal vivo',
+    'gallery.alt.editorials': 'Illustrazione',
+    'gallery.alt.home': 'Opera di Atelier Luna in Pesci',
+    'contact.contextBadge': 'In base alla pagina da cui arrivi',
+    'contact.whatsappHome': 'Ciao! Vorrei informazioni sulle opere di Atelier Luna in Pesci.',
+    'contact.emailSubjectHome': 'Informazioni sulle opere',
+    'contact.contextHome': 'Stai chiedendo informazioni sulle opere: i messaggi qui sotto sono già pronti, aggiungi due righe sulla tua idea.',
+    'contact.whatsappWorks': 'Ciao! Ho visto le tue opere e vorrei informazioni.',
+    'contact.emailSubjectWorks': 'Informazioni sulle opere',
+    'contact.contextWorks': 'Arrivi dalla pagina Opere: i messaggi qui sotto sono già pronti, dimmi quale lavoro ti ha colpito o che idea hai in mente.',
+    'contact.whatsappIdeas': 'Ciao! Vorrei un consiglio su commissioni, eventi dal vivo o workshop.',
+    'contact.emailSubjectIdeas': 'Consiglio su commissioni, eventi o workshop',
+    'contact.contextIdeas': 'Arrivi dalla pagina Idee: i messaggi qui sotto sono già pronti, raccontami cosa stai immaginando.',
+
 };
 
-let locale = 'it';
+const locale = 'it';
 try {
-  const savedLocale = localStorage.getItem('site-language');
-  if (savedLocale === 'it' || savedLocale === 'en') locale = savedLocale;
+  localStorage.removeItem('site-language');
 } catch (error) {
-  console.warn('[i18n] Unable to read the saved language preference.', error);
+  console.warn('[testi] Preferenza lingua precedente non rimossa.', error);
 }
 
-// Translate a key and replace its named placeholder values.
 const translate = (key, values = {}) => {
-  let message =
-    (window.DRIVE_TEST_TRANSLATIONS &&
-      window.DRIVE_TEST_TRANSLATIONS[locale] &&
-      window.DRIVE_TEST_TRANSLATIONS[locale][key]) ||
-    translations[locale][key];
+  let message = translations[key];
   if (message === undefined) {
-    console.warn(`[i18n] Missing ${locale} translation: ${key}`);
+    console.warn(`[testi] Testo mancante: ${key}`);
     return key;
   }
   Object.keys(values).forEach(name => {
@@ -351,51 +195,25 @@ const translate = (key, values = {}) => {
 };
 
 const applyTranslations = () => {
-  document.documentElement.lang = locale;
-  // Language switch: two explicit flag + code buttons (IT / EN). The whole
-  // button is clickable, including the flag icon, and the active language
-  // is shown with aria-pressed + a filled style.
-  document.querySelectorAll('[data-language]').forEach(button => {
-    const isActive = button.dataset.language === locale;
-    button.setAttribute('aria-pressed', String(isActive));
-    button.classList.toggle('is-active', isActive);
-  });
-  // Legacy single toggle (old cached HTML with new JS): keep it working.
-  const languageButton = document.querySelector('#language-toggle');
-  if (languageButton) {
-    const languageLabel = translate('common.switchLanguage');
-    languageButton.textContent = locale === 'it' ? 'EN' : 'IT';
-    languageButton.setAttribute('aria-label', languageLabel);
-    languageButton.title = languageLabel;
-  }
-
-  // Each element is guarded: one malformed key/attribute (e.g. from a
-  // stale cached page mixed with new JS) must not stop the rest of the
-  // translation, the language buttons or navigation.
+  document.documentElement.lang = 'it';
   document.querySelectorAll('[data-i18n]').forEach(element => {
     try { element.textContent = translate(element.dataset.i18n); }
-    catch (error) { console.warn('[i18n] Skipped an element.', error); }
+    catch (error) { console.warn('[testi] Elemento saltato.', error); }
   });
-
   document.querySelectorAll('[data-i18n-html]').forEach(element => {
     try { element.innerHTML = translate(element.dataset.i18nHtml); }
-    catch (error) { console.warn('[i18n] Skipped an HTML element.', error); }
+    catch (error) { console.warn('[testi] Elemento HTML saltato.', error); }
   });
-
   document.querySelectorAll('[data-i18n-attr]').forEach(element => {
     try {
       element.dataset.i18nAttr.split(',').forEach(pair => {
         const [attribute, key] = pair.split(':');
         if (attribute && key) element.setAttribute(attribute, translate(key));
       });
-    } catch (error) { console.warn('[i18n] Skipped attributes.', error); }
+    } catch (error) { console.warn('[testi] Attributi saltati.', error); }
   });
-
   const ogLocale = document.querySelector('meta[property="og:locale"]');
-  if (ogLocale) ogLocale.content = locale === 'it' ? 'it_IT' : 'en_US';
-
-  // Guarded: a malformed structured-data block or manifest URL must never
-  // break translation or the language buttons.
+  if (ogLocale) ogLocale.content = 'it_IT';
   try {
     const structuredData = document.querySelector('script[type="application/ld+json"]');
     if (structuredData) {
@@ -405,55 +223,22 @@ const applyTranslations = () => {
       structuredData.textContent = JSON.stringify(data);
     }
   } catch (error) {
-    console.warn('[i18n] Unable to update structured data.', error);
+    console.warn('[testi] Dati strutturati non aggiornati.', error);
   }
-
   try {
     const manifest = document.querySelector('link[rel="manifest"]');
     if (manifest) {
       const manifestUrl = new URL(manifest.href);
       manifestUrl.pathname = manifestUrl.pathname.replace(
         /manifest(?:\.en)?\.webmanifest$/,
-        locale === 'en' ? 'manifest.en.webmanifest' : 'manifest.webmanifest',
+        'manifest.webmanifest',
       );
       manifest.href = manifestUrl.href;
     }
   } catch (error) {
-    console.warn('[i18n] Unable to update the manifest language.', error);
+    console.warn('[testi] Manifest non aggiornato.', error);
   }
 };
-
-const setLocale = nextLocale => {
-  if (nextLocale !== 'it' && nextLocale !== 'en') return;
-  locale = nextLocale;
-  try {
-    localStorage.setItem('site-language', locale);
-  } catch (error) {
-    console.warn('[i18n] Unable to save the language preference.', error);
-  }
-  try { applyTranslations(); }
-  catch (error) { console.warn('[i18n] Translation failed; navigation stays usable.', error); }
-  document.dispatchEvent(new CustomEvent('site-language-change'));
-};
-
-// Delegated click handling, registered before the first applyTranslations()
-// run: clicks on the flag icon, the IT/EN code or anywhere on the button
-// all work, even if part of translation setup were to fail.
-document.addEventListener('click', event => {
-  const option =
-    event.target && event.target.closest
-      ? event.target.closest('[data-language]')
-      : null;
-  if (option) {
-    setLocale(option.dataset.language);
-    return;
-  }
-  const legacyToggle =
-    event.target && event.target.closest
-      ? event.target.closest('#language-toggle')
-      : null;
-  if (legacyToggle) setLocale(locale === 'it' ? 'en' : 'it');
-});
 
 window.I18N = {
   get locale() {
