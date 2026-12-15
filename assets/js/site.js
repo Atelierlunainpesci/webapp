@@ -15,27 +15,48 @@ const driveConfiguration =
 // Context carried by the floating "Richiedi informazioni" CTA (?da=...),
 // so the main WhatsApp/email messages on the contact page start on topic.
 const contactContexts = {
+  home: {
+    whatsapp: 'contact.whatsappHome',
+    email: 'contact.emailSubjectHome',
+    note: 'contact.contextHome',
+    highlight: 'home',
+  },
+  opere: {
+    whatsapp: 'contact.whatsappWorks',
+    email: 'contact.emailSubjectWorks',
+    note: 'contact.contextWorks',
+    highlight: 'opere',
+  },
+  idee: {
+    whatsapp: 'contact.whatsappIdeas',
+    email: 'contact.emailSubjectIdeas',
+    note: 'contact.contextIdeas',
+    highlight: 'idee',
+  },
   commissioni: {
     whatsapp: 'contact.whatsappCommission',
     email: 'contact.emailSubjectCommission',
     note: 'contact.contextCommission',
+    highlight: 'commissioni',
   },
   'dal-vivo': {
     whatsapp: 'contact.whatsappEvent',
     email: 'contact.emailSubjectEvent',
     note: 'contact.contextEvent',
+    highlight: 'dal-vivo',
   },
   workshop: {
     whatsapp: 'contact.whatsappWorkshop',
     email: 'contact.emailSubjectWorkshop',
     note: 'contact.contextWorkshop',
+    highlight: 'workshop',
   },
 };
 const activeContactContext = () =>
   contactContexts[new URLSearchParams(location.search).get('da')] || null;
 
 // Apply localized Instagram, WhatsApp, and email links.
-// Runs again on language change so prefilled messages follow the new language.
+// Messaggi precompilati in italiano, contestuali alla pagina di provenienza.
 const configureContactLinks = () => {
   const context = activeContactContext();
 
@@ -88,9 +109,29 @@ const configureContactLinks = () => {
     contextNote.textContent = safeT(context.note);
     contextNote.hidden = false;
   }
+  // Evidenzia visibilmente il blocco pertinente alla pagina di provenienza
+  // (?da=...), senza nascondere le alternative. Le card guida pertinenti
+  // vengono anche spostate per prime nella loro griglia.
+  document.querySelectorAll('[data-context-block]').forEach(block => {
+    block.classList.remove('is-context-highlight');
+    block.querySelector('.context-badge')?.remove();
+  });
+  if (context && context.highlight) {
+    document.querySelectorAll('[data-context-block]').forEach(block => {
+      const contexts = (block.dataset.contextBlock || '').split(/\s+/);
+      if (!contexts.includes(context.highlight)) return;
+      block.classList.add('is-context-highlight');
+      const badge = document.createElement('p');
+      badge.className = 'context-badge';
+      badge.textContent = safeT('contact.contextBadge');
+      block.prepend(badge);
+      if (block.parentElement && block.parentElement.classList.contains('card-grid')) {
+        block.parentElement.prepend(block);
+      }
+    });
+  }
 };
 
-document.addEventListener('site-language-change', configureContactLinks);
 
 // Reject a pending operation after the requested timeout.
 const withTimeout = (promise, timeoutMilliseconds) =>
@@ -264,7 +305,7 @@ async function fetchDrivePhotos(sectionName) {
     const files = (
       await fetchDriveFiles(
         `'${sectionFolderId}' in parents and trashed=false`,
-        'files(id,name,mimeType,thumbnailLink)',
+        'files(id,name,mimeType,thumbnailLink,imageMediaMetadata(rotation,width,height))',
       )
     )
       .filter(file => file.mimeType && file.mimeType.startsWith('image/'))
@@ -303,7 +344,7 @@ const buildDriveImageUrls = (driveFile, width) => [
 ].filter(Boolean);
 
 // Dignified local placeholder (moon on brand gradient) used when every
-// remote/local source fails: never an empty mute box, caption stays.
+// remote/local source fails: never an empty mute box.
 const placeholderImageUrl = label => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F9EBEA"/><stop offset="1" stop-color="#FBF7E9"/></linearGradient></defs><rect width="800" height="800" fill="url(#g)"/><path d="M470 210a190 190 0 1 0 130 320A160 160 0 0 1 470 210z" fill="#883D37" opacity=".75"/><text x="400" y="650" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="#2A1815">${label}</text></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -405,7 +446,6 @@ const loadGallery = async galleryElement => {
     12,
     parseInt(galleryElement.dataset.limit, 10) || 12,
   );
-  const captionKey = galleryElement.dataset.caption;
   let localFallbackAdded = false;
 
   // Skeleton placeholders with a fixed aspect ratio: the gallery keeps its
@@ -420,39 +460,41 @@ const loadGallery = async galleryElement => {
       const box = document.createElement('div');
       box.className = 'skeleton-box';
       figure.append(box);
-      if (captionKey) figure.append(document.createElement('figcaption'));
       galleryElement.append(figure);
     }
   };
 
-  const createGalleryItem = imageNumber => {
+  const createGalleryItem = (imageNumber, driveFile) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'gallery-image-button';
     button.dataset.lightbox = '';
     const imageElement = new Image();
-    const imageCaptionKey = captionKey || 'gallery.work';
-    const imageCaption = safeT(imageCaptionKey);
-    imageElement.dataset.captionKey = imageCaptionKey;
-    imageElement.dataset.captionNumber = imageNumber;
+    // Nessuna descrizione visibile sotto le foto (richiesta V3.2):
+    // resta solo un alt conciso in italiano per accessibilità.
+    const altLabel = safeT(`gallery.alt.${sectionName}`);
     imageElement.alt = safeT('common.imageAlt', {
-      caption: imageCaption,
+      caption: altLabel,
       number: imageNumber,
     });
     imageElement.decoding = 'async';
     imageElement.loading = 'lazy';
+    // Foto Drive ruotata: usa la rotazione dichiarata nei metadati Drive
+    // (gradi in senso orario da applicare), non il nome del file.
+    const rotation = driveFile && driveFile.imageMediaMetadata
+      ? Number(driveFile.imageMediaMetadata.rotation) || 0
+      : 0;
+    if (rotation) {
+      imageElement.style.transform = `rotate(${rotation}deg)`;
+      imageElement.dataset.driveRotation = String(rotation);
+    }
     button.setAttribute(
       'aria-label',
       safeT('common.enlarge', { caption: imageElement.alt }),
     );
     button.append(imageElement);
-
-    if (!captionKey) return { container: button, image: imageElement };
-
     const figure = document.createElement('figure');
-    const captionElement = document.createElement('figcaption');
-    captionElement.textContent = imageCaption;
-    figure.append(button, captionElement);
+    figure.append(button);
     return { container: figure, image: imageElement };
   };
 
@@ -493,6 +535,7 @@ const loadGallery = async galleryElement => {
         driveFiles.forEach((driveFile, imageIndex) => {
           const { container, image: imageElement } = createGalleryItem(
             imageIndex + 1,
+            driveFile,
           );
           const localNumber = (imageIndex % 6) + 1;
           tryImageSources(
@@ -502,7 +545,7 @@ const loadGallery = async galleryElement => {
               new URL(`foto/${localFolderName}/${localNumber}.jpeg`, siteRoot).href,
             ],
             () => {
-              // Per-image fallback: keep figure + caption, show a
+              // Per-image fallback: keep the figure, show a
               // dignified placeholder, never an empty mute box.
               failedImages += 1;
               container.classList.add('is-unavailable');
@@ -548,7 +591,6 @@ const setupLightbox = () => {
   if (!lightbox) return;
 
   const lightboxImage = lightbox.querySelector('img');
-  const lightboxCaption = lightbox.querySelector('.lightbox-caption') || lightbox.querySelector('p');
   const lightboxCounter = lightbox.querySelector('.lightbox-counter');
   const closeButton = lightbox.querySelector('.lightbox-close');
   const previousButton = lightbox.querySelector('.lightbox-prev');
@@ -565,9 +607,6 @@ const setupLightbox = () => {
     if (!sourceImage) return;
     lightboxImage.src = sourceImage.currentSrc || sourceImage.src;
     lightboxImage.alt = sourceImage.alt;
-    lightboxCaption.textContent =
-      sourceImage.closest('figure')?.querySelector('figcaption')?.textContent ||
-      sourceImage.alt;
     const multiple = currentTriggers.length > 1;
     if (previousButton) previousButton.hidden = !multiple;
     if (nextButton) nextButton.hidden = !multiple;
@@ -641,26 +680,6 @@ const setupLightbox = () => {
     closeButton.focus();
   });
 
-  document.addEventListener('site-language-change', () => {
-    document
-      .querySelectorAll('.gallery-image-button img[data-caption-key]')
-      .forEach(imageElement => {
-        const caption = safeT(imageElement.dataset.captionKey);
-        const alt = safeT('common.imageAlt', {
-          caption,
-          number: imageElement.dataset.captionNumber,
-        });
-        imageElement.alt = alt;
-        imageElement.parentElement.setAttribute(
-          'aria-label',
-          safeT('common.enlarge', { caption: alt }),
-        );
-        const captionElement =
-          imageElement.closest('figure')?.querySelector('figcaption');
-        if (captionElement) captionElement.textContent = caption;
-      });
-    if (lightbox.open) showCurrent();
-  });
 };
 
 // Switch between Android and iPhone installation instructions.
@@ -734,8 +753,8 @@ const registerServiceWorker = () => {
     if (!hadController) return;
     if (document.querySelector('dialog[open]')) return;
     try {
-      if (sessionStorage.getItem('luna-sw-reloaded-v7')) return;
-      sessionStorage.setItem('luna-sw-reloaded-v7', '1');
+      if (sessionStorage.getItem('luna-sw-reloaded-v8')) return;
+      sessionStorage.setItem('luna-sw-reloaded-v8', '1');
     } catch (error) { return; }
     location.reload();
   });
@@ -764,10 +783,10 @@ const registerServiceWorker = () => {
 };
 
 // Mobile floating CTA: hide while scrolling down so it never sits over
-// buttons/captions, show again scrolling up, at the top and at page end.
+// contenuti, mostra di nuovo scorrendo in su, in cima e a fine pagina.
 // Desktop (>=900px) is untouched: the button sits in the side margin.
 const setupFloatingCta = () => {
-  const floatingCta = selectElement('.floating-cta');
+  const floatingCta = selectElement('.floating-actions') || selectElement('.floating-cta');
   if (!floatingCta) return;
   const mobileQuery = matchMedia('(max-width: 899px)');
   let lastScrollY = window.scrollY;
@@ -783,7 +802,7 @@ const setupFloatingCta = () => {
     const nearBottom =
       scrollY + window.innerHeight >=
       document.documentElement.scrollHeight - 240;
-    if (scrollY < 140 || nearBottom || document.activeElement === floatingCta) {
+    if (scrollY < 140 || nearBottom || floatingCta.contains(document.activeElement)) {
       floatingCta.classList.remove('is-hidden');
     } else if (scrollY > lastScrollY + 8) {
       floatingCta.classList.add('is-hidden');
@@ -852,6 +871,13 @@ const setupCopyButtons = () => {
 // Uses history only when we arrived from this site; otherwise the href
 // fallback (Idee/Home) works as a normal link, even without JS.
 const setupBackLinks = () => {
+  // Segna le pagine interne visitate in questa sessione: nella PWA il
+  // referrer puo' mancare, ma la cronologia interna resta utilizzabile.
+  let visitedInternalPage = false;
+  try {
+    visitedInternalPage = sessionStorage.getItem('luna-visited-internal') === '1';
+    sessionStorage.setItem('luna-visited-internal', '1');
+  } catch (error) { visitedInternalPage = false; }
   document.querySelectorAll('[data-back]').forEach(link => {
     link.addEventListener('click', event => {
       let sameSiteReferrer = false;
@@ -859,10 +885,11 @@ const setupBackLinks = () => {
         sameSiteReferrer = Boolean(document.referrer) &&
           new URL(document.referrer).origin === location.origin;
       } catch (error) { sameSiteReferrer = false; }
-      if (sameSiteReferrer && history.length > 1) {
+      if ((visitedInternalPage || sameSiteReferrer) && history.length > 1) {
         event.preventDefault();
         history.back();
       }
+      // Altrimenti resta il normale href di ripiego (Idee/Home).
     });
   });
 };
@@ -870,7 +897,7 @@ const setupBackLinks = () => {
 // Initialize all shared site behavior.
 const initializeSite = () => {
   // Critical interactions first, each isolated: a gallery/Drive/manifest
-  // error can never block navigation, language, lightbox or tabs.
+  // error can never block navigation, lightbox or tabs.
   // Plain hrefs keep working even if every script below fails.
   const steps = [
     configureContactLinks,

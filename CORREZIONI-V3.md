@@ -79,7 +79,7 @@ Aggiornato:
 Link confermato da Andrea, stesso della bio Instagram
 ("Richiedi un preventivo"):
 
-https://docs.google.com/forms/d/e/1FAIpQLSd69t4IfoGlFpQZfy2WStFRyI-GEaBT8ffsSqgIN6HynO9esw/viewform?usp=publish-editor
+https://docs.google.com/forms/d/e/1FAIpQLSd69t4IfoGlFpQZfy2WStFRyI-GEaBT8ffsSqgIN6HynO9esw/viewform
 
 - Configurazione centrale: `assets/js/config.js`, campo
   `googleFormUrl`. **Per cambiare modulo si sostituisce solo quello**;
