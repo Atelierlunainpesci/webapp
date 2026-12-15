@@ -648,19 +648,60 @@ footer {
   background: var(--accent-soft)
 }
 
-#language-toggle {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 0;
+/* Language switch: explicit flag + code buttons, whole area clickable.
+   Replaces the old single EN/IT toggle that read as a flag that did
+   nothing; the active language is filled and aria-pressed. */
+.language-switch {
+  display: flex;
+  gap: 4px;
+  flex: none;
+  padding: 3px;
   border-radius: 99px;
   background: var(--ochre-soft);
-  box-shadow: inset 0 0 0 1px var(--ochre);
+  box-shadow: inset 0 0 0 1px var(--ochre)
+}
+
+.language-option,
+#language-toggle {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: .9rem;
+  font-size: .88rem;
   font-weight: 700;
-  cursor: pointer
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: auto;
+  position: relative;
+  z-index: 1
+}
+
+.language-option .language-flag {
+  font-size: 1.05rem;
+  line-height: 1;
+  pointer-events: none
+}
+
+.language-option:hover {
+  background: var(--paper)
+}
+
+.language-option.is-active,
+.language-option[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--button-ink)
+}
+
+#language-toggle {
+  background: var(--ochre-soft);
+  box-shadow: inset 0 0 0 1px var(--ochre)
 }
 
 .bottom-nav {
@@ -723,20 +764,6 @@ body.has-bottom-nav.has-floating-cta {
 
 section[id] {
   scroll-margin-top: 90px
-}
-
-.continua {
-  display: flex;
-  justify-content: center;
-  margin: 28px 0 0
-}
-
-.continua a {
-  font-weight: 700;
-  padding: 12px 22px;
-  border-radius: 99px;
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--ochre)
 }
 
 .home-sezione {
@@ -972,3 +999,124 @@ main > p, .portfolio-sezione > p { max-width: 68ch }
   .passi { grid-template-columns: 1fr 1fr; max-width: none }
   .passi li { align-items: flex-start }
 }
+
+/* V3 15/12/2026: niente "Continua", artista, preventivo, workshop */
+header { gap: 8px }
+.home-sezione { margin-top: 44px }
+#galleria-commissioni, #galleria-dal-vivo { margin-top: 40px }
+.service-tags {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; margin: 18px 0 0; padding: 0
+}
+.service-tags li {
+  padding: 7px 13px; border-radius: 99px;
+  background: var(--accent-soft); color: var(--ink);
+  font-size: .88rem; font-weight: 700
+}
+.card-grid > .servizio-card:nth-child(3) { border-top-color: var(--terracotta) }
+.quote-card {
+  background: var(--paper); border-radius: 24px; padding: 24px;
+  border-top: 8px solid var(--accent); margin: 0 0 20px
+}
+.quote-card h2 {
+  font-family: Fraunces, Georgia, serif; font-size: 1.7rem;
+  line-height: 1.15; margin: 0 0 10px
+}
+.quote-card p { margin: 0 0 14px; max-width: 62ch }
+.support-note a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px }
+@media (max-width:560px) {
+  header { padding: 0 8px 0 12px }
+  .brand { font-size: .92rem; gap: 6px }
+  .moon { width: 22px; height: 22px }
+  /* Header mobile: install link lives in the footer here, otherwise
+     brand + install + IT/EN switch overflow and EN gets cut off. */
+  .install-link { display: none }
+  .language-option { min-width: 44px; padding: 8px 6px; gap: 4px; font-size: .82rem }
+  .language-option .language-flag { font-size: .98rem }
+}
+@media (min-width:900px) {
+  .card-grid:has(> .servizio-card:nth-child(3)) { grid-template-columns: repeat(3, 1fr) }
+}
+
+/* V3.1 15/12/2026: dead-tap hardening, compact floating, contrast, PWA */
+/* Invisible overlays must never intercept taps (mixed-cache safety). */
+[hidden] { display: none !important }
+dialog:not([open]) { display: none !important }
+img { image-orientation: from-image }
+:root {
+  --bg: #F7F0E6;
+  --accent-strong: #6E2F2A;
+  --ochre-ink: #7A5A12;
+  --cta-height: 48px;
+}
+:root[data-theme="dark"] {
+  --accent-strong: #FFC4B8;
+  --ochre-ink: #E6CF78;
+}
+html { scroll-padding-top: calc(96px + env(safe-area-inset-top)) }
+main h1, main h2, section[id] { scroll-margin-top: calc(96px + env(safe-area-inset-top)) }
+.sottotitolo { opacity: 1; color: var(--accent-strong); font-weight: 600 }
+.bottom-nav a[aria-current="page"] { color: var(--accent-strong) }
+.bottom-nav a[aria-current="true"] { color: var(--accent-strong); box-shadow: inset 0 3px 0 var(--ochre-ink) }
+.top-nav a[aria-current="page"], .install-link[aria-current="page"] { color: var(--accent-strong); font-weight: 800 }
+.passi li::before { color: var(--ochre-ink); box-shadow: inset 0 0 0 1px var(--ochre-ink) }
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 8px 14px; margin: 0 0 14px;
+  border-radius: 99px; background: var(--paper); color: var(--accent-strong);
+  font-weight: 700; box-shadow: inset 0 0 0 1px var(--ochre-ink);
+}
+/* Floating: compact on mobile (icon + "Info"), distinct dark pill so it
+   is not confused with page CTAs; full label returns on desktop. */
+.floating-cta { background: var(--ink); color: var(--bg); border: 2px solid var(--ochre-ink); gap: 8px }
+:root[data-theme="dark"] .floating-cta { color: #291B18 }
+.floating-label-short { display: none }
+@media (max-width:899px) {
+  .floating-cta {
+    right: 14px; left: auto; transform: none;
+    bottom: calc(var(--bottom-nav-height) + 10px + env(safe-area-inset-bottom));
+    min-height: 48px; padding: 10px 16px; font-size: .98rem;
+    max-width: 132px;
+  }
+  .floating-label-full { display: none }
+  .floating-label-short { display: inline }
+  .floating-cta.is-hidden { transform: translateY(calc(100% + var(--bottom-nav-height) + 24px + env(safe-area-inset-bottom))) }
+}
+@media (min-width:900px) {
+  .floating-label-short { display: none }
+  .floating-label-full { display: inline }
+}
+/* Gallery unavailable state keeps figure/caption, no empty mute box. */
+.gallery figure.is-unavailable { background: var(--accent-soft) }
+.gallery figure.is-unavailable img { object-fit: contain; background: var(--accent-soft) }
+.gallery figure.is-unavailable figcaption { color: var(--accent-strong) }
+/* Footer tap targets */
+footer { opacity: 1 }
+.footer-links { gap: 2px 10px }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 8px }
+@media (max-width:560px) {
+  footer { justify-content: flex-start }
+  .footer-links { width: 100% }
+}
+/* Copy feedback next to its button */
+.copy-action { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.copy-feedback { font-weight: 700; color: var(--accent-strong); min-height: 1.4em }
+/* Lightbox counter */
+.lightbox-counter {
+  position: absolute; top: 12px; left: 14px; margin: 0;
+  padding: 4px 12px; border-radius: 99px;
+  background: var(--accent-soft); color: var(--accent-strong);
+  font-weight: 700; font-size: .92rem;
+}
+.lightbox-counter:empty { display: none }
+/* Install preview */
+.app-preview {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--paper); border-radius: 20px; padding: 16px 20px;
+  margin: 0 0 20px; max-width: 420px;
+}
+.app-preview img { width: 72px; height: 72px; border-radius: 18px }
+.app-preview span { display: grid; gap: 2px }
+.app-preview small { opacity: .8 }
+.quote-card-end { margin-top: 40px }
+.floating-cta { display: inline-flex; align-items: center; justify-content: center }

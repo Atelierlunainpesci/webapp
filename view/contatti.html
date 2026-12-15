@@ -7,11 +7,11 @@
   <title data-i18n="page.contact.title">Contattami · Atelier Luna in Pesci</title>
   <meta name="description" content="Contattami su Instagram, WhatsApp o via email: atelierlunainpesci@gmail.com." data-i18n-attr="content:page.contact.description">
   <link rel="canonical" href="https://atelierlunainpesci.github.io/webapp/view/contatti.html">
-  <meta name="theme-color" content="#AF7C30" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#75551F" media="(prefers-color-scheme: dark)">
-  <script src="../assets/js/theme.js"></script>
-  <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#F7F0E6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#332A26" media="(prefers-color-scheme: dark)">
+  <script src="../assets/js/theme.js?v=3.1.0"></script>
+  <link rel="manifest" href="../manifest.webmanifest?v=3.1.0">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=3.1.0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Luna in Pesci" data-i18n-attr="content:common.appTitle">
@@ -23,11 +23,11 @@
   <meta property="og:description" content="Contattami su Instagram, WhatsApp o via email: atelierlunainpesci@gmail.com." data-i18n-attr="content:page.contact.description">
   <meta property="og:image" content="https://atelierlunainpesci.github.io/webapp/foto/home/chi-sono.jpeg">
   <meta property="og:image:alt" content="Ritratto dell'artista di Atelier Luna in Pesci">
-  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icons/favicon.svg?v=3.1.0" type="image/svg+xml">
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Fraunces:wght@500;700&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=3.1.0">
 </head>
 
 <body class="has-bottom-nav">
@@ -40,13 +40,19 @@
     <nav class="top-nav" aria-label="Menu principale" data-i18n-attr="aria-label:common.mainMenu"><a href="../index.html" data-i18n="common.home">Home</a><a href="opere.html" data-i18n="common.works">Opere</a><a class="top-nav-extra" href="commissioni.html" data-i18n="common.commissions">Commissioni</a><a class="top-nav-extra" href="dal-vivo.html" data-i18n="common.live">Dal vivo</a><a href="explore-ideas.html" data-i18n="common.ideas">Idee</a><a href="contatti.html" aria-current="page" data-i18n="common.contact">Contatti</a></nav>
     <div class="header-actions">
       <a class="install-link" href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a>
-      <button id="language-toggle" type="button" aria-label="Passa all’inglese" title="Passa all’inglese">EN</button>
+      <div class="language-switch" role="group" aria-label="Lingua / Language" data-i18n-attr="aria-label:common.language"><button class="language-option" type="button" data-language="it" aria-pressed="true" aria-label="Italiano" title="Italiano"><span class="language-flag" aria-hidden="true">🇮🇹</span><span>IT</span></button><button class="language-option" type="button" data-language="en" aria-pressed="false" aria-label="English" title="English"><span class="language-flag" aria-hidden="true">🇬🇧</span><span>EN</span></button></div>
     </div>
   </header>
   <main id="main">
     <h1 data-i18n="contact.heading">Contattami</h1>
     <p class="lead" data-i18n="contact.intro">Scegli il canale che preferisci: ti rispondo appena posso.</p>
     <p id="contact-context" class="context-note" hidden></p>
+    <section class="quote-card" aria-labelledby="quote-heading">
+      <h2 id="quote-heading" data-i18n="common.requestQuote">Richiedi un preventivo</h2>
+      <p data-i18n="quote.intro">Raccontami la tua idea nel modulo guidato: mi aiuta a risponderti con una proposta su misura.</p>
+      <p class="azioni"><a class="btn" data-google-form href="https://docs.google.com/forms/d/e/1FAIpQLSd69t4IfoGlFpQZfy2WStFRyI-GEaBT8ffsSqgIN6HynO9esw/viewform?usp=publish-editor" target="_blank" rel="noopener" data-i18n="quote.cta">Apri il modulo preventivo</a></p>
+      <p class="nota" data-i18n="quote.alternative">Preferisci parlarne prima? Scrivimi pure su WhatsApp, email o Instagram qui sotto.</p>
+    </section>
     <div class="social">
       <a class="social-instagram" data-ig href="https://www.instagram.com/atelierlunainpesci/" target="_blank" rel="noopener"
         aria-label="Visita il profilo Instagram di Atelier Luna in Pesci" data-i18n-attr="aria-label:contact.instagramCta">
@@ -68,11 +74,11 @@
           <path d="m3 7 9 6 9-6" />
         </svg><span><strong data-i18n="contact.emailCta">Inviami una mail</strong><small data-mail-text>atelierlunainpesci@gmail.com</small></span></a>
     </div>
-    <p class="copy-actions">
-      <button class="btn alt copy-btn" type="button" data-copy="email" data-i18n="common.copyEmail">Copia email</button>
-      <button class="btn alt copy-btn" type="button" data-copy="instagram" data-i18n="common.copyInstagram">Copia @atelierlunainpesci</button>
-      <span id="copy-feedback" role="status" aria-live="polite"></span>
-    </p>
+    <div class="copy-actions">
+      <span class="copy-action"><button class="btn alt copy-btn" type="button" data-copy="email" data-i18n="common.copyEmail">Copia email</button><span class="copy-feedback" role="status" aria-live="polite"></span></span>
+      <span class="copy-action"><button class="btn alt copy-btn" type="button" data-copy="instagram" data-i18n="common.copyInstagram">Copia @atelierlunainpesci</button><span class="copy-feedback" role="status" aria-live="polite"></span></span>
+    </div>
+    <p class="nota support-note"><span data-i18n="contact.support">Vuoi sostenere il mio lavoro in modo semplice?</span> <a data-coffee href="http://buymeacoffee.com/atelierlunainpesci" target="_blank" rel="noopener">Buy me a Coffee ☕️</a></p>
     <section class="guida-contatto">
       <h2 data-i18n="contact.guideHeading">Cosa scrivermi</h2>
       <p data-i18n="contact.guideIntro">Due righe bastano per iniziare: ecco cosa mi aiuta a risponderti bene.</p>
@@ -109,10 +115,10 @@
     </section>
   </main>
   <nav class="bottom-nav" aria-label="Navigazione principale" data-i18n-attr="aria-label:common.bottomNav"><a href="../index.html" data-i18n="common.home">Home</a><a href="opere.html" data-i18n="common.works">Opere</a><a href="explore-ideas.html" data-i18n="common.ideas">Idee</a><a href="contatti.html" aria-current="page" data-i18n="common.contact">Contatti</a></nav>
-  <footer><span data-i18n="common.footer">© 2026 Atelier Luna in Pesci</span><span class="footer-links"><a href="mailto:atelierlunainpesci@gmail.com">atelierlunainpesci@gmail.com</a><a data-ig href="https://www.instagram.com/atelierlunainpesci/" target="_blank" rel="noopener">@atelierlunainpesci</a><a href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a></span></footer>
-  <script src="../assets/js/i18n.js"></script>
-  <script src="../assets/js/config.js"></script>
-  <script src="../assets/js/site.js"></script>
+  <footer><span data-i18n="common.footer">© 2026 Atelier Luna in Pesci</span><span class="footer-links"><a data-google-form href="https://docs.google.com/forms/d/e/1FAIpQLSd69t4IfoGlFpQZfy2WStFRyI-GEaBT8ffsSqgIN6HynO9esw/viewform?usp=publish-editor" target="_blank" rel="noopener" data-i18n="common.requestQuote">Richiedi un preventivo</a><a href="mailto:atelierlunainpesci@gmail.com">atelierlunainpesci@gmail.com</a><a data-ig href="https://www.instagram.com/atelierlunainpesci/" target="_blank" rel="noopener">@atelierlunainpesci</a><a href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a></span></footer>
+  <script src="../assets/js/i18n.js?v=3.1.0"></script>
+  <script src="../assets/js/config.js?v=3.1.0"></script>
+  <script src="../assets/js/site.js?v=3.1.0"></script>
 </body>
 
 </html>

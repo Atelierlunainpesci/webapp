@@ -1,4 +1,8 @@
 const selectElement = selector => document.querySelector(selector);
+// Defensive translator: if i18n.js is stale/missing in a mixed-cache
+// update, contact links and galleries must still initialise.
+const safeT = (key, values) =>
+  window.I18N && typeof window.I18N.t === 'function' ? window.I18N.t(key, values) : key;
 const siteConfiguration = window.SITE_CONFIG || {};
 const siteRoot = new URL('../../', document.currentScript.src);
 const driveConfiguration =
@@ -21,6 +25,11 @@ const contactContexts = {
     email: 'contact.emailSubjectEvent',
     note: 'contact.contextEvent',
   },
+  workshop: {
+    whatsapp: 'contact.whatsappWorkshop',
+    email: 'contact.emailSubjectWorkshop',
+    note: 'contact.contextWorkshop',
+  },
 };
 const activeContactContext = () =>
   contactContexts[new URLSearchParams(location.search).get('da')] || null;
@@ -29,6 +38,18 @@ const activeContactContext = () =>
 // Runs again on language change so prefilled messages follow the new language.
 const configureContactLinks = () => {
   const context = activeContactContext();
+
+  document.querySelectorAll('[data-google-form]').forEach(link => {
+    if (siteConfiguration.googleFormUrl) link.href = siteConfiguration.googleFormUrl;
+    link.target = '_blank';
+    link.rel = 'noopener';
+  });
+
+  document.querySelectorAll('[data-coffee]').forEach(link => {
+    if (siteConfiguration.buyMeCoffeeUrl) link.href = siteConfiguration.buyMeCoffeeUrl;
+    link.target = '_blank';
+    link.rel = 'noopener';
+  });
 
   document.querySelectorAll('[data-ig]').forEach(link => {
     if (siteConfiguration.instagram) link.href = siteConfiguration.instagram;
@@ -39,7 +60,7 @@ const configureContactLinks = () => {
   document.querySelectorAll('[data-wa]').forEach(link => {
     const message =
       context && link.hasAttribute('data-contact-main')
-        ? I18N.t(context.whatsapp)
+        ? safeT(context.whatsapp)
         : link.dataset.wa;
     if (siteConfiguration.whatsapp) {
       link.href = `https://wa.me/${siteConfiguration.whatsapp}?text=${encodeURIComponent(message)}`;
@@ -51,7 +72,7 @@ const configureContactLinks = () => {
   document.querySelectorAll('[data-mail]').forEach(link => {
     const subject =
       context && link.hasAttribute('data-contact-main')
-        ? I18N.t(context.email)
+        ? safeT(context.email)
         : link.dataset.mail;
     if (siteConfiguration.email) {
       link.href = `mailto:${siteConfiguration.email}?subject=${encodeURIComponent(subject)}`;
@@ -64,7 +85,7 @@ const configureContactLinks = () => {
 
   const contextNote = selectElement('#contact-context');
   if (contextNote && context) {
-    contextNote.textContent = I18N.t(context.note);
+    contextNote.textContent = safeT(context.note);
     contextNote.hidden = false;
   }
 };
@@ -125,7 +146,7 @@ async function fetchDriveFiles(query, fields = 'files(id,name)') {
       }
 
       throw new Error(
-        I18N.t('errors.driveRequestFailed', {
+        safeT('errors.driveRequestFailed', {
           status: driveResponse.status,
           message: errorMessage,
         }),
@@ -236,7 +257,7 @@ async function fetchDrivePhotos(sectionName) {
 
     if (!sectionFolderId) {
       throw new Error(
-        I18N.t('errors.driveFolderNotFound', { name: sectionName }),
+        safeT('errors.driveFolderNotFound', { name: sectionName }),
       );
     }
 
@@ -281,18 +302,49 @@ const buildDriveImageUrls = (driveFile, width) => [
   `https://drive.google.com/thumbnail?id=${driveFile.id}&sz=w${width}`,
 ].filter(Boolean);
 
-// Try image sources in sequence and report when every source fails.
-const tryImageSources = (imageElement, sourceList, onFailure) => {
+// Dignified local placeholder (moon on brand gradient) used when every
+// remote/local source fails: never an empty mute box, caption stays.
+const placeholderImageUrl = label => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F9EBEA"/><stop offset="1" stop-color="#FBF7E9"/></linearGradient></defs><rect width="800" height="800" fill="url(#g)"/><path d="M470 210a190 190 0 1 0 130 320A160 160 0 0 1 470 210z" fill="#883D37" opacity=".75"/><text x="400" y="650" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="#2A1815">${label}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+};
+
+// Try image sources in sequence, with one retry of the whole chain and a
+// per-source timeout (a hanging Drive preview used to leave empty olive
+// boxes with no error event). Report only when every source fails.
+const tryImageSources = (imageElement, sourceList, onFailure, onSuccess) => {
+  const sources = [...new Set((sourceList || []).filter(Boolean))];
   let sourceIndex = 0;
+  let retriedChain = false;
+  let timer = null;
   imageElement.referrerPolicy = 'no-referrer';
-  imageElement.onerror = () => {
-    if (++sourceIndex < sourceList.length) {
-      imageElement.src = sourceList[sourceIndex];
-    } else {
-      onFailure();
+  const clearTimer = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  const fail = () => {
+    clearTimer();
+    if (++sourceIndex < sources.length) { load(); return; }
+    if (!retriedChain && sources.length) {
+      retriedChain = true;
+      sourceIndex = 0;
+      setTimeout(load, 700);
+      return;
     }
+    imageElement.onerror = null;
+    imageElement.onload = null;
+    onFailure();
   };
-  imageElement.src = sourceList[0];
+  const load = () => {
+    clearTimer();
+    timer = setTimeout(fail, 8000);
+    imageElement.src = sources[sourceIndex];
+  };
+  imageElement.onerror = fail;
+  imageElement.onload = () => {
+    clearTimer();
+    imageElement.onerror = null;
+    if (onSuccess) onSuccess();
+  };
+  if (!sources.length) { onFailure(); return; }
+  load();
 };
 
 // Load the home photo from Drive, then fall back to a local photo or placeholder.
@@ -333,9 +385,14 @@ const loadHomePhoto = () => {
       }
     }
 
-    photoElement.onload = () => photoBox.classList.add('ok');
-    tryImageSources(photoElement, imageSources, () =>
-      photoBox.classList.add('ko'),
+    tryImageSources(
+      photoElement,
+      imageSources,
+      () => {
+        photoBox.classList.add('ko');
+        photoElement.src = placeholderImageUrl(safeT('gallery.unavailable'));
+      },
+      () => photoBox.classList.add('ok'),
     );
   });
 };
@@ -375,10 +432,10 @@ const loadGallery = async galleryElement => {
     button.dataset.lightbox = '';
     const imageElement = new Image();
     const imageCaptionKey = captionKey || 'gallery.work';
-    const imageCaption = I18N.t(imageCaptionKey);
+    const imageCaption = safeT(imageCaptionKey);
     imageElement.dataset.captionKey = imageCaptionKey;
     imageElement.dataset.captionNumber = imageNumber;
-    imageElement.alt = I18N.t('common.imageAlt', {
+    imageElement.alt = safeT('common.imageAlt', {
       caption: imageCaption,
       number: imageNumber,
     });
@@ -386,7 +443,7 @@ const loadGallery = async galleryElement => {
     imageElement.loading = 'lazy';
     button.setAttribute(
       'aria-label',
-      I18N.t('common.enlarge', { caption: imageElement.alt }),
+      safeT('common.enlarge', { caption: imageElement.alt }),
     );
     button.append(imageElement);
 
@@ -407,11 +464,16 @@ const loadGallery = async galleryElement => {
     galleryElement.classList.remove('carica');
     for (let imageNumber = 1; imageNumber <= maximumPhotos; imageNumber++) {
       const { container, image: imageElement } = createGalleryItem(imageNumber);
-      imageElement.onerror = () => container.remove();
-      imageElement.src = new URL(
-        `foto/${localFolderName}/${imageNumber}.jpeg`,
-        siteRoot,
-      ).href;
+      // Local files exist for 1-6; beyond that do not invent extra items.
+      tryImageSources(
+        imageElement,
+        [new URL(`foto/${localFolderName}/${imageNumber}.jpeg`, siteRoot).href],
+        () => {
+          if (imageNumber > 6) { container.remove(); return; }
+          container.classList.add('is-unavailable');
+          imageElement.src = placeholderImageUrl(safeT('gallery.unavailable'));
+        },
+      );
       galleryElement.append(container);
     }
   };
@@ -432,18 +494,26 @@ const loadGallery = async galleryElement => {
           const { container, image: imageElement } = createGalleryItem(
             imageIndex + 1,
           );
-          imageElement.onload = () => galleryElement.classList.remove('carica');
-
+          const localNumber = (imageIndex % 6) + 1;
           tryImageSources(
             imageElement,
-            buildDriveImageUrls(driveFile, 600),
+            [
+              ...buildDriveImageUrls(driveFile, 600),
+              new URL(`foto/${localFolderName}/${localNumber}.jpeg`, siteRoot).href,
+            ],
             () => {
-              container.remove();
+              // Per-image fallback: keep figure + caption, show a
+              // dignified placeholder, never an empty mute box.
               failedImages += 1;
-              if (failedImages === driveFiles.length) {
-                console.warn('[Drive] No image preview was loaded successfully.');
-                addLocalGallery();
-              }
+              container.classList.add('is-unavailable');
+              imageElement.dataset.source = 'placeholder';
+              imageElement.src = placeholderImageUrl(safeT('gallery.unavailable'));
+              galleryElement.dataset.source =
+                failedImages === driveFiles.length ? 'local-fallback' : 'mixed';
+            },
+            () => {
+              imageElement.dataset.source = 'drive-or-local';
+              galleryElement.classList.remove('carica');
             },
           );
           galleryElement.append(container);
@@ -463,9 +533,12 @@ const loadGallery = async galleryElement => {
 
 // Set up the gallery loading routine for every gallery on the page.
 const setupGalleries = () => {
-  document
-    .querySelectorAll('[data-gallery]')
-    .forEach(galleryElement => loadGallery(galleryElement));
+  document.querySelectorAll('[data-gallery]').forEach(galleryElement => {
+    // One broken gallery/Drive error must not affect the others or nav.
+    Promise.resolve(loadGallery(galleryElement)).catch(error =>
+      console.warn('[Gallery] Gallery failed; page stays usable.', error),
+    );
+  });
 };
 
 // Open gallery images in a native, keyboard-accessible modal, with
@@ -475,13 +548,16 @@ const setupLightbox = () => {
   if (!lightbox) return;
 
   const lightboxImage = lightbox.querySelector('img');
-  const lightboxCaption = lightbox.querySelector('p');
+  const lightboxCaption = lightbox.querySelector('.lightbox-caption') || lightbox.querySelector('p');
+  const lightboxCounter = lightbox.querySelector('.lightbox-counter');
   const closeButton = lightbox.querySelector('.lightbox-close');
   const previousButton = lightbox.querySelector('.lightbox-prev');
   const nextButton = lightbox.querySelector('.lightbox-next');
   let currentTriggers = [];
   let currentIndex = 0;
   let lastTrigger = null;
+  let scrollBeforeOpen = 0;
+  let touchStartX = null;
 
   const showCurrent = () => {
     const trigger = currentTriggers[currentIndex];
@@ -495,6 +571,12 @@ const setupLightbox = () => {
     const multiple = currentTriggers.length > 1;
     if (previousButton) previousButton.hidden = !multiple;
     if (nextButton) nextButton.hidden = !multiple;
+    if (lightboxCounter) {
+      lightboxCounter.textContent = multiple
+        ? safeT('common.photoCounter', { current: currentIndex + 1, total: currentTriggers.length })
+        : '';
+      lightboxCounter.setAttribute('aria-label', lightboxCounter.textContent);
+    }
   };
 
   const step = delta => {
@@ -527,8 +609,20 @@ const setupLightbox = () => {
   });
 
   lightbox.addEventListener('close', () => {
-    if (lastTrigger) lastTrigger.focus();
+    // Restore the exact scroll position and focus on the thumbnail.
+    window.scrollTo(0, scrollBeforeOpen);
+    if (lastTrigger) lastTrigger.focus({ preventScroll: true });
   });
+
+  lightbox.addEventListener('touchstart', event => {
+    touchStartX = event.changedTouches[0].clientX;
+  }, { passive: true });
+  lightbox.addEventListener('touchend', event => {
+    if (touchStartX === null) return;
+    const deltaX = event.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(deltaX) > 48) step(deltaX < 0 ? 1 : -1);
+  }, { passive: true });
 
   document.addEventListener('click', event => {
     const trigger = event.target.closest('[data-lightbox]');
@@ -541,6 +635,7 @@ const setupLightbox = () => {
       : [trigger];
     currentIndex = Math.max(0, currentTriggers.indexOf(trigger));
     lastTrigger = trigger;
+    scrollBeforeOpen = window.scrollY;
     showCurrent();
     if (!lightbox.open) lightbox.showModal();
     closeButton.focus();
@@ -550,15 +645,15 @@ const setupLightbox = () => {
     document
       .querySelectorAll('.gallery-image-button img[data-caption-key]')
       .forEach(imageElement => {
-        const caption = I18N.t(imageElement.dataset.captionKey);
-        const alt = I18N.t('common.imageAlt', {
+        const caption = safeT(imageElement.dataset.captionKey);
+        const alt = safeT('common.imageAlt', {
           caption,
           number: imageElement.dataset.captionNumber,
         });
         imageElement.alt = alt;
         imageElement.parentElement.setAttribute(
           'aria-label',
-          I18N.t('common.enlarge', { caption: alt }),
+          safeT('common.enlarge', { caption: alt }),
         );
         const captionElement =
           imageElement.closest('figure')?.querySelector('figcaption');
@@ -629,11 +724,43 @@ const setupInstallPrompt = () => {
 
 // Register the service worker with cache revalidation disabled.
 const registerServiceWorker = () => {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register(new URL('sw.js', siteRoot), {
-      updateViaCache: 'none',
-    });
-  }
+  if (!('serviceWorker' in navigator)) return;
+  // If a new worker takes control of an already-controlled page (mixed
+  // old HTML/JS after a publish), reload once so everything matches.
+  // Guards: only when there was a previous controller, once per session
+  // per version, and never while the lightbox is open.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    if (document.querySelector('dialog[open]')) return;
+    try {
+      if (sessionStorage.getItem('luna-sw-reloaded-v7')) return;
+      sessionStorage.setItem('luna-sw-reloaded-v7', '1');
+    } catch (error) { return; }
+    location.reload();
+  });
+  navigator.serviceWorker
+    .register(new URL('sw.js', siteRoot), { updateViaCache: 'none' })
+    .then(registration => {
+      // Ask the browser to check for a newer sw.js on every visit and
+      // activate it straight away, so an installed PWA does not stay
+      // stuck on old HTML/JS (old flags / "Continua" strips).
+      registration.update().catch(() => {});
+      const activateWaiting = () => {
+        if (registration.waiting) {
+          registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+      };
+      activateWaiting();
+      registration.addEventListener('updatefound', () => {
+        const installing = registration.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed') activateWaiting();
+        });
+      });
+    })
+    .catch(error => console.warn('[PWA] Service worker registration failed.', error));
 };
 
 // Mobile floating CTA: hide while scrolling down so it never sits over
@@ -681,14 +808,23 @@ const setupFloatingCta = () => {
 };
 
 // One-tap copy for email / Instagram handle on the contact page.
+// Feedback appears next to the button that was tapped, with aria-live.
 const setupCopyButtons = () => {
-  const feedback = selectElement('#copy-feedback');
   document.querySelectorAll('[data-copy]').forEach(button => {
+    let feedback = button.parentElement.querySelector('.copy-feedback');
+    if (!feedback) {
+      feedback = document.createElement('span');
+      feedback.className = 'copy-feedback';
+      feedback.setAttribute('role', 'status');
+      feedback.setAttribute('aria-live', 'polite');
+      button.after(feedback);
+    }
+    let feedbackTimer = null;
     button.addEventListener('click', async () => {
-      const value =
-        button.dataset.copy === 'email'
-          ? siteConfiguration.email || 'atelierlunainpesci@gmail.com'
-          : '@atelierlunainpesci';
+      const isEmail = button.dataset.copy === 'email';
+      const value = isEmail
+        ? siteConfiguration.email || 'atelierlunainpesci@gmail.com'
+        : '@atelierlunainpesci';
       let copied = false;
       try {
         await navigator.clipboard.writeText(value);
@@ -700,20 +836,32 @@ const setupCopyButtons = () => {
         textarea.style.opacity = '0';
         document.body.append(textarea);
         textarea.select();
-        try {
-          copied = document.execCommand('copy');
-        } catch (fallbackError) {
-          copied = false;
-        }
+        try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
         textarea.remove();
       }
-      if (feedback) {
-        feedback.textContent = I18N.t(
-          copied ? 'common.copied' : 'common.copyFailed',
-        );
-        setTimeout(() => {
-          feedback.textContent = '';
-        }, 3000);
+      feedback.textContent = safeT(
+        copied ? (isEmail ? 'common.copiedEmail' : 'common.copiedInstagram') : 'common.copyFailed',
+      );
+      clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(() => { feedback.textContent = ''; }, 4500);
+    });
+  });
+};
+
+// In-page Back for secondary pages (PWA standalone has no browser chrome).
+// Uses history only when we arrived from this site; otherwise the href
+// fallback (Idee/Home) works as a normal link, even without JS.
+const setupBackLinks = () => {
+  document.querySelectorAll('[data-back]').forEach(link => {
+    link.addEventListener('click', event => {
+      let sameSiteReferrer = false;
+      try {
+        sameSiteReferrer = Boolean(document.referrer) &&
+          new URL(document.referrer).origin === location.origin;
+      } catch (error) { sameSiteReferrer = false; }
+      if (sameSiteReferrer && history.length > 1) {
+        event.preventDefault();
+        history.back();
       }
     });
   });
@@ -721,15 +869,25 @@ const setupCopyButtons = () => {
 
 // Initialize all shared site behavior.
 const initializeSite = () => {
-  configureContactLinks();
-  loadHomePhoto();
-  setupGalleries();
-  setupLightbox();
-  setupFloatingCta();
-  setupCopyButtons();
-  setupInstallPrompt();
-  setupInstallExperience();
-  registerServiceWorker();
+  // Critical interactions first, each isolated: a gallery/Drive/manifest
+  // error can never block navigation, language, lightbox or tabs.
+  // Plain hrefs keep working even if every script below fails.
+  const steps = [
+    configureContactLinks,
+    setupBackLinks,
+    setupLightbox,
+    setupFloatingCta,
+    setupCopyButtons,
+    setupInstallExperience,
+    setupInstallPrompt,
+    registerServiceWorker,
+    loadHomePhoto,
+    setupGalleries,
+  ];
+  steps.forEach(step => {
+    try { step(); }
+    catch (error) { console.warn('[Site] A feature failed; the rest stays usable.', error); }
+  });
 };
 
 initializeSite();

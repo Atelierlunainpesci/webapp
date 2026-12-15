@@ -7,11 +7,11 @@
   <title data-i18n="page.commissions.title">Commissioni · Atelier Luna in Pesci</title>
   <meta name="description" content="Opere su misura in atelier: ritratti, illustrazioni e dipinti da regalare o da tenere." data-i18n-attr="content:page.commissions.description">
   <link rel="canonical" href="https://atelierlunainpesci.github.io/webapp/view/commissioni.html">
-  <meta name="theme-color" content="#AF7C30" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#75551F" media="(prefers-color-scheme: dark)">
-  <script src="../assets/js/theme.js"></script>
-  <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#F7F0E6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#332A26" media="(prefers-color-scheme: dark)">
+  <script src="../assets/js/theme.js?v=3.1.0"></script>
+  <link rel="manifest" href="../manifest.webmanifest?v=3.1.0">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=3.1.0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Luna in Pesci" data-i18n-attr="content:common.appTitle">
@@ -23,11 +23,11 @@
   <meta property="og:description" content="Opere su misura in atelier: ritratti, illustrazioni e dipinti da regalare o da tenere." data-i18n-attr="content:page.commissions.description">
   <meta property="og:image" content="https://atelierlunainpesci.github.io/webapp/foto/home/chi-sono.jpeg">
   <meta property="og:image:alt" content="Ritratto dell'artista di Atelier Luna in Pesci">
-  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icons/favicon.svg?v=3.1.0" type="image/svg+xml">
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Fraunces:wght@500;700&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=3.1.0">
 </head>
 
 <body class="has-bottom-nav has-floating-cta">
@@ -40,14 +40,15 @@
     <nav class="top-nav" aria-label="Menu principale" data-i18n-attr="aria-label:common.mainMenu"><a href="../index.html" data-i18n="common.home">Home</a><a href="opere.html" data-i18n="common.works">Opere</a><a class="top-nav-extra" href="commissioni.html" aria-current="page" data-i18n="common.commissions">Commissioni</a><a class="top-nav-extra" href="dal-vivo.html" data-i18n="common.live">Dal vivo</a><a href="explore-ideas.html" class="is-current-section" data-i18n="common.ideas">Idee</a><a href="contatti.html" data-i18n="common.contact">Contatti</a></nav>
     <div class="header-actions">
       <a class="install-link" href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a>
-      <button id="language-toggle" type="button" aria-label="Passa all’inglese" title="Passa all’inglese">EN</button>
+      <div class="language-switch" role="group" aria-label="Lingua / Language" data-i18n-attr="aria-label:common.language"><button class="language-option" type="button" data-language="it" aria-pressed="true" aria-label="Italiano" title="Italiano"><span class="language-flag" aria-hidden="true">🇮🇹</span><span>IT</span></button><button class="language-option" type="button" data-language="en" aria-pressed="false" aria-label="English" title="English"><span class="language-flag" aria-hidden="true">🇬🇧</span><span>EN</span></button></div>
     </div>
   </header>
   <main id="main">
+    <a class="back-link" href="explore-ideas.html" data-back><span aria-hidden="true">←</span> <span data-i18n="common.back">Indietro</span></a>
     <h1 data-i18n="commissions.heading">Commissioni</h1>
     <p class="sottotitolo" data-i18n="commissions.subtitle">Opere in atelier, create su misura</p>
     <p class="lead" data-i18n="services.commissions.description">Opere create su misura per te: ritratti, illustrazioni e dipinti da regalare o da tenere.</p>
-    <p data-i18n="services.commissions.intro">Ogni commissione nasce da una conversazione: mi racconti per chi è, cosa vuoi esprimere e in che stile lo immagini. Ti propongo uno schizzo e poi realizzo l'opera. Tempi e consegna si definiscono insieme.</p>
+    <p data-i18n="services.commissions.intro">Ogni commissione nasce da una conversazione e da una foto del cuore: un ritratto, un legame da custodire o una foto d'epoca a cui ridare colore. Lavoro soprattutto ad acquerello su carta di cotone; tempi e consegna si definiscono insieme.</p>
     <section class="processo">
       <h2 data-i18n="commissions.processHeading">Come funziona</h2>
       <ol class="passi">
@@ -57,26 +58,27 @@
         <li><span><strong data-i18n="commissions.step4.title">Tempi e consegna</strong><br><span data-i18n="commissions.step4.text">Tempi e consegna si definiscono insieme.</span></span></li>
       </ol>
     </section>
-    <p class="continua"><a href="#galleria-commissioni"><span data-i18n="common.continue">Continua</span> <span aria-hidden="true">↓</span></a></p>
+    <p class="azioni"><a class="btn" data-google-form href="https://docs.google.com/forms/d/e/1FAIpQLSd69t4IfoGlFpQZfy2WStFRyI-GEaBT8ffsSqgIN6HynO9esw/viewform?usp=publish-editor" target="_blank" rel="noopener" data-i18n="common.requestQuote">Richiedi un preventivo</a><a class="btn alt" href="contatti.html?da=commissioni" data-i18n="common.contact">Contatti</a></p>
     <section id="galleria-commissioni">
       <h2 data-i18n="common.gallery">Galleria</h2>
       <div class="gallery" data-gallery="commissions" data-caption="portfolio.commissionCaption"></div>
       <p class="azioni"><a class="btn alt" href="opere.html" data-i18n="common.seeWorks">Vedi tutte le opere</a></p>
     </section>
   </main>
-  <a class="floating-cta" href="contatti.html?da=commissioni"><span data-i18n="common.requestInfo">Richiedi informazioni</span></a>
+  <a class="floating-cta" href="contatti.html?da=commissioni" aria-label="Richiedi informazioni" data-i18n-attr="aria-label:common.requestInfo"><span class="floating-icon" aria-hidden="true">✉</span><span class="floating-label-full" data-i18n="common.requestInfo">Richiedi informazioni</span><span class="floating-label-short" data-i18n="common.requestInfoShort">Info</span></a>
   <nav class="bottom-nav" aria-label="Navigazione principale" data-i18n-attr="aria-label:common.bottomNav"><a href="../index.html" data-i18n="common.home">Home</a><a href="opere.html" data-i18n="common.works">Opere</a><a href="explore-ideas.html" aria-current="true" class="is-current-section" data-i18n="common.ideas">Idee</a><a href="contatti.html" data-i18n="common.contact">Contatti</a></nav>
-  <footer><span data-i18n="common.footer">© 2026 Atelier Luna in Pesci</span><span class="footer-links"><a href="mailto:atelierlunainpesci@gmail.com">atelierlunainpesci@gmail.com</a><a data-ig href="https://www.instagram.com/atelierlunainpesci/" target="_blank" rel="noopener">@atelierlunainpesci</a><a href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a></span></footer>
+  <footer><span data-i18n="common.footer">© 2026 Atelier Luna in Pesci</span><span class="footer-links"><a data-google-form href="https://docs.google.com/forms/d/e/1FAIpQLSd69t4IfoGlFpQZfy2WStFRyI-GEaBT8ffsSqgIN6HynO9esw/viewform?usp=publish-editor" target="_blank" rel="noopener" data-i18n="common.requestQuote">Richiedi un preventivo</a><a href="mailto:atelierlunainpesci@gmail.com">atelierlunainpesci@gmail.com</a><a data-ig href="https://www.instagram.com/atelierlunainpesci/" target="_blank" rel="noopener">@atelierlunainpesci</a><a href="installa.html" data-install-link data-i18n="common.install">Installa l'app</a></span></footer>
   <dialog class="lightbox" aria-label="Anteprima immagine" data-i18n-attr="aria-label:common.photoPreview">
     <button class="lightbox-close" type="button" aria-label="Chiudi" data-i18n-attr="aria-label:common.close">×</button>
     <button class="lightbox-prev" type="button" aria-label="Immagine precedente" data-i18n-attr="aria-label:common.previousImage">‹</button>
     <button class="lightbox-next" type="button" aria-label="Immagine successiva" data-i18n-attr="aria-label:common.nextImage">›</button>
+    <p class="lightbox-counter" aria-live="polite"></p>
     <img alt="">
-    <p></p>
+    <p class="lightbox-caption"></p>
   </dialog>
-  <script src="../assets/js/i18n.js"></script>
-  <script src="../assets/js/config.js"></script>
-  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/i18n.js?v=3.1.0"></script>
+  <script src="../assets/js/config.js?v=3.1.0"></script>
+  <script src="../assets/js/site.js?v=3.1.0"></script>
 </body>
 
 </html>
